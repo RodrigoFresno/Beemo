@@ -1080,12 +1080,26 @@
 					return;
 				}
 
+				/* v12: nota/bateria do Music (prestop) toca SOB DEMANDA
+				   no toque, mesmo sem preload terminado: o preload é
+				   disparado só pra criar o elemento e o play vai na
+				   hora, dentro do gesto (o shim espera o pool existir
+				   e retenta play rejeitado). Antes a nota era
+				   descartada em silêncio se o preload das 57 notas
+				   ainda não tinha chegado nela -- instrumento mudo
+				   no primeiro toque, principalmente no iPhone, onde
+				   preload de <audio> não garante loadeddata. */
+				if (clip.prestop) {
+					this.preload(name);
+					doPlay();
+					return;
+				}
 				/* Não carregou ainda (preload lento/watchdog do módulo):
 				   fala e clique de UI NUNCA são descartados — entram em
 				   fila, o preload é disparado e o play acontece quando
 				   carregar (o shim ainda retenta play rejeitado). Se a
 				   voz trocar no meio, a fala velha é cancelada. Efeito/
-				   nota/reação mantém o comportamento original (dispara
+				   reação mantém o comportamento original (dispara
 				   o preload pra próxima vez, sem tocar atrasado). */
 				var voice = window.BeemoWeb && BeemoWeb.voice;
 				var reliable = voice ? voice.isReliablePath(clip.path) : false;
@@ -1132,18 +1146,15 @@
 					LowLatencyAudio.loop(name);
 					return;
 				}
-				if (clip._queuedLoop) {
-					return;
-				}
-				clip._queuedLoop = true;
-				var token = clip._playToken = (clip._playToken || 0) + 1;
-				this.preload(name, function () {
-					if (clip._playToken !== token) {
-						return;
-					}
-					clip._queuedLoop = false;
-					LowLatencyAudio.loop(name);
-				});
+				/* v12: loop (soundbank/rhythm do Music, Kompy) também
+				   sob demanda no toque, sem esperar o preload
+				   terminar: cria o elemento e pede o loop na hora;
+				   o shim segura o pedido até o pool existir e o
+				   stop() cancela esse pedido pendente. Antes o loop
+				   só começava no callback do preload, que no iPhone
+				   podia demorar o timeout inteiro do loadClip. */
+				this.preload(name);
+				LowLatencyAudio.loop(name);
 			}, // loop()
 
 			stop: function (name) {

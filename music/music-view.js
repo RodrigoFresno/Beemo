@@ -208,6 +208,14 @@
                                   BMO.face.show();
                                   
                                   window.BeemoWeb.onTransitionEnd(document.querySelector('.faceplate'), function () {
+                                                      /* Saiu durante o deslize: o destroy ja
+                                                         esta trazendo a faceplate de volta;
+                                                         este callback velho nao pode esconder
+                                                         nada nem destravar por cima dele. */
+                                                      if (self.destroyed || BMO.music.view !== self) {
+                                                      return;
+                                                      }
+                                                      
                                                       $('.faceplate').hide();
                                                       $('.controls').hide();
                                                       
@@ -220,11 +228,27 @@
                                                       
                                                       BMO.face.randomReactionClip(['music_intro1', 'music_intro2', 'music_intro3', 'music_intro4', 'music_intro5', 'music_intro6']);
                                                       
-                                                      BMO.audio.preloadSet('music_all', function () {
-                                                                           BMO.blockAll(false);
-                                                                           
-                                                                           self.$view.find('.btn').removeClass('down');
-                                                                           });
+                                                      /* v12: o instrumento abre ao fim do
+                                                         deslize, SEM esperar o preload das
+                                                         57 notas. Antes o blockAll (overlay
+                                                         invisivel) + botoes apertados ficavam
+                                                         ate o preloadSet terminar -- no iPhone,
+                                                         onde preload de <audio> e so uma dica
+                                                         e loadeddata pode nao disparar sem
+                                                         play() no gesto, isso esticava ate o
+                                                         watchdog de 10s com a circuit board
+                                                         congelada e toque nenhum respondendo
+                                                         (o erro ao abrir a Musica, nos dois
+                                                         idiomas: nota nao e fala). O preload
+                                                         continua em segundo plano e cada nota/
+                                                         loop tambem toca sob demanda no toque
+                                                         (js/audio.js + shim), entao nada fica
+                                                         esperando ele. */
+                                                      BMO.audio.preloadSet('music_all');
+                                                      
+                                                      self.$view.find('.btn').removeClass('down');
+                                                      
+                                                      BMO.blockAll(false);
                                                       }, 1600);
                                   
                                   setTimeout(function () {
@@ -242,6 +266,8 @@
                                   },
                                   
                                   destroy: function () {
+                                  this.destroyed = true;
+                                  
                                   this._super();
                                   
                                   BMO.blockAll(true);
@@ -266,11 +292,22 @@
                                   
                                   window.BeemoWeb.onTransitionEnd(document.querySelector('.faceplate'), function () {
                                                       
+                                                      /* Reentrou na Musica antes deste
+                                                         callback: quem manda agora e a view
+                                                         nova -- nao destruir o painel dela,
+                                                         nao esvaziar a .music dela, nao
+                                                         mostrar o menu por cima dela. */
+                                                      if (BMO.music.view && BMO.music.view !== this) {
+                                                      return;
+                                                      }
+                                                      
                                                       BMO.screenmenus.show();
                                                       
                                                       /// TODO: what else to deallocate here?
                                                       
+                                                      if (BMO.music.musicPanel) {
                                                       BMO.music.musicPanel.destroy();
+                                                      }
                                                       BMO.music.musicPanel = null;
                                                       
                                                       BMO.music.inputs = null;

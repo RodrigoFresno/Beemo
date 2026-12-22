@@ -7,12 +7,14 @@
    sempre pt-BR); playback confiável com fila/retry e unlock em lotes.
    v9: clique físico em todo botão da faceplate no aperto (direcional
    e botões com sons diferentes derivados dos clipes originais de UI),
-   sem duplicar o clique de ação do mesmo aperto. */
+   sem duplicar o clique de ação do mesmo aperto.
+   v12: Music abre sem esperar o preload das 57 notas (gate de até
+   10s no iPhone) e nota/loop toca sob demanda no toque. */
 (function () {
 	'use strict';
 
 	var BeemoWeb = window.BeemoWeb = {
-		version: 'v9',
+		version: 'v12',
 		scale: 1,
 		standalone: false,
 		physH: 0,
@@ -680,17 +682,29 @@
 		if (!pending || pending.generation !== entry.generation) { return; }
 		if (Date.now() > pending.deadline) { scheduleRetry(entry); return; }
 		if (!entry.pool.length || entry.failed) {
-			/* Ainda carregando (ex.: chunks de inglês): espera o load
-			   e tenta de novo; erro de load entra no retry normal. */
+			/* v12: espera só o POOL existir (elementos criados),
+			   não o loadeddata do preload. No iPhone o preload de
+			   <audio> é só uma dica e loadeddata pode não disparar
+			   sem play() no gesto -- esperar ele aqui prendia a
+			   nota do Music até o timeout do loadClip, mesmo com o
+			   dedo já no botão. Com o elemento criado, o play()
+			   abaixo é quem carrega e toca, ainda perto do gesto;
+			   rejeição entra no retry normal. Chunks de inglês
+			   continuam segurando o pool até baixar. */
 			if (pending.waitingLoad) { return; }
 			pending.waitingLoad = true;
-			loadClip(entry.id, entry.canonical, entry.voices).then(function () {
+			loadClip(entry.id, entry.canonical, entry.voices);
+			var current = clips[entry.id] || entry;
+			var waitPool = current.poolReady || current.ready;
+			waitPool.then(function () {
 				pending.waitingLoad = false;
-				attemptPlay(entry);
+				if (entry.pending === pending) { attemptPlay(entry); }
 			}, function () {
 				pending.waitingLoad = false;
-				pending.attempts++;
-				scheduleRetry(entry);
+				if (entry.pending === pending) {
+					pending.attempts++;
+					scheduleRetry(entry);
+				}
 			});
 			return;
 		}
@@ -903,21 +917,31 @@
 				(isSpeechPath(canonicalPath) ? 1 : 2)
 			};
 		}
-		entry.ready = ensureEnglish().then(function () {
+		/* poolReady: elementos criados (play sob demanda já pode
+		   acontecer). ready: preload "terminou" (loadeddata ou
+		   timeout) -- só o preloadSet/callback espera isso, nunca
+		   um toque. */
+		entry.poolReady = ensureEnglish().then(function () {
 			if (clips[id] !== entry) { return entry; } /* voz trocou no meio */
 			for (var i = 0; i < count; i++) {
 				entry.pool.push(makeElement(resolved, entry.priority, entry.volume, entry.rate));
 			}
+			return entry;
+		});
+		entry.ready = entry.poolReady.then(function () {
+			if (clips[id] !== entry || !entry.pool.length) { return entry; }
 			/* Ready when the first element can play; a load error fails
 			   the preload (same contract as before), but a slow network
-			   must not hang the app: after 8s resolve anyway — a queued
-			   play keeps retrying until it actually sounds. */
+			   must not hang the app: after 3s resolve anyway (v12:
+			   era 8s; com 57 notas em lotes de 6 isso virava dezenas
+			   de segundos de preload no iPhone) — a queued play keeps
+			   retrying until it actually sounds. */
 			return new Promise(function (resolve, reject) {
 				var first = entry.pool[0];
 				var settled = false;
 				var timer = setTimeout(function () {
 					if (!settled) { settled = true; cleanup(); resolve(entry); }
-				}, 8000);
+				}, 3000);
 				function cleanup() {
 					clearTimeout(timer);
 					first.removeEventListener('canplaythrough', ok);
