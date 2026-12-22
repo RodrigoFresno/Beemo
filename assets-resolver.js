@@ -1,4 +1,4 @@
-/* Beemo v14 — resolvedor de assets embutidos, sob demanda.
+/* Beemo v15 — resolvedor de assets embutidos, sob demanda.
    O pacote texto (GitHub) nao tem arquivos binarios: PNG/JPG/GIF/
    MP3/TTF vivem em base64 nos assets-<modulo>-N.js. Ate a v13 os
    13 chunks (42MB) carregavam todos na abertura: parse de tudo,
@@ -146,8 +146,11 @@
 	   sequencia, sem travar a tela — imagens/CSS chegam junto. */
 	var SET_GROUPS = {
 		camera: 'camera', wallpaper: 'wallpaper', parade: 'parade',
-		soundboard: 'soundboard', music_all: 'music',
-		music_loops: 'music', alarms: 'alarms', ringtones: 'ringtones',
+		soundboard: 'soundboard', music_open: 'musicopen',
+		/* v15: sets antigos da Musica nao baixam mais tudo --
+		   notas/loops sao por banco, sob demanda via ensureAsset. */
+		music_all: 'musicopen', music_loops: 'musicopen',
+		alarms: 'alarms', ringtones: 'ringtones',
 		helpmenu: 'help', instructions: 'help', kompy: 'kompy',
 		football: 'football', football_match: 'football'
 	};

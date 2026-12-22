@@ -1,4 +1,4 @@
-/* Beemo service worker v14 — cache-first, sem competir com o uso.
+/* Beemo service worker v15 — cache-first, sem competir com o uso.
    Antes (v10-v13): network-first sem cache HTTP para todo JS/CSS/
    HTML — cada abertura buscava ~57 arquivos na rede e gravava no
    cache, competindo com boot/botões no iPhone, e a checagem de
@@ -14,7 +14,7 @@
      core na abertura e o chunk de cada módulo no primeiro uso. */
 'use strict';
 
-var CACHE = 'beemo-v14';
+var CACHE = 'beemo-v15';
 
 self.addEventListener('install', function (event) {
 	self.skipWaiting();

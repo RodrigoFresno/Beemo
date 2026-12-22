@@ -147,21 +147,21 @@
                                   case 'right': BMO.audio.play('music_sb' + this.sb + '_o' + this.oct + '_note3'); break;
                                   case 'up': BMO.audio.play('music_sb' + this.sb + '_o' + this.oct + '_note4'); break;
                                   
-                                  case 'wires1': this.oct = 1; break;
-                                  case 'wires2': this.oct = 2; break;
-                                  case 'wires3': this.oct = 3; break;
+                                  case 'wires1': this.oct = 1; this.warmCurrent(); break;
+                                  case 'wires2': this.oct = 2; this.warmCurrent(); break;
+                                  case 'wires3': this.oct = 3; this.warmCurrent(); break;
                                   
                                   case 'triangle': BMO.audio.play('music_rb' + this.rb + '_cymbal'); break;
                                   case 'green': BMO.audio.play('music_rb' + this.rb + '_snare'); break;
                                   case 'red': BMO.audio.play('music_rb' + this.rb + '_kick'); break;
                                   
-                                  case 'soundbank1': this.sb = 1; BMO.audio.loop('music_sb1_loop'); break;
-                                  case 'soundbank2': this.sb = 2; BMO.audio.loop('music_sb2_loop'); break;
-                                  case 'soundbank3': this.sb = 3; BMO.audio.loop('music_sb3_loop'); break;
-                                  case 'soundbank4': this.sb = 4; BMO.audio.loop('music_sb4_loop'); break;
-                                  case 'rhythmbank1': this.rb = 1; BMO.audio.loop('music_rb1_loop'); break;
-                                  case 'rhythmbank2': this.rb = 2; BMO.audio.loop('music_rb2_loop'); break;
-                                  case 'rhythmbank3': this.rb = 3; BMO.audio.loop('music_rb3_loop'); break;
+                                  case 'soundbank1': this.sb = 1; BMO.audio.loop('music_sb1_loop'); this.warmCurrent(); break;
+                                  case 'soundbank2': this.sb = 2; BMO.audio.loop('music_sb2_loop'); this.warmCurrent(); break;
+                                  case 'soundbank3': this.sb = 3; BMO.audio.loop('music_sb3_loop'); this.warmCurrent(); break;
+                                  case 'soundbank4': this.sb = 4; BMO.audio.loop('music_sb4_loop'); this.warmCurrent(); break;
+                                  case 'rhythmbank1': this.rb = 1; BMO.audio.loop('music_rb1_loop'); this.warmCurrent(); break;
+                                  case 'rhythmbank2': this.rb = 2; BMO.audio.loop('music_rb2_loop'); this.warmCurrent(); break;
+                                  case 'rhythmbank3': this.rb = 3; BMO.audio.loop('music_rb3_loop'); this.warmCurrent(); break;
                                   }
                                   
                                   this.randomReaction();
@@ -197,13 +197,54 @@
                                   }
                                   }
                                   }, // randomReaction()
+
+                                  /* v15: nada de preload em massa. Antes, entrar na
+                                     Musica disparava preloadSet de 7 loops + 57 notas:
+                                     64 elementos <audio> e 64 load() competindo com o
+                                     toque por dezenas de segundos no iPhone (watchdog
+                                     de 10s estourava com 24-42/57), frame p95 de 200ms
+                                     com a plaquinha PARADA e nota atrasada/duplicada.
+                                     Agora so aquece, um por vez e espacado, as 4 notas
+                                     do banco/oitava atual + 3 baterias do rhythm atual;
+                                     o resto carrega sob demanda no toque (chunk do
+                                     banco baixa sozinho) e fica em cache pra reentrada. */
+                                  _warmTimers: null,
+
+                                  warmNames: function (names) {
+                                  var self = this;
+                                  if (!this._warmTimers) { this._warmTimers = []; }
+                                  names.forEach(function (name, i) {
+                                  self._warmTimers.push(setTimeout(function () {
+                                  if (!self.destroyed && BMO.music.view === self) {
+                                  BMO.audio.preload(name);
+                                  }
+                                  }, 150 * (i + 1)));
+                                  });
+                                  },
+
+                                  warmCurrent: function () {
+                                  var names = [], i;
+                                  for (i = 1; i <= 4; i++) {
+                                  names.push('music_sb' + this.sb + '_o' + this.oct + '_note' + i);
+                                  }
+                                  names.push('music_rb' + this.rb + '_kick');
+                                  names.push('music_rb' + this.rb + '_snare');
+                                  names.push('music_rb' + this.rb + '_cymbal');
+                                  this.warmNames(names);
+                                  },
                                   
                                   show: function () {
                                   var self = this;
                                   
                                   BMO.blockAll(true);
-                                  
-                                  BMO.audio.preloadSet('music_loops');
+
+                                  /* v15: so o chunk de abertura (imagens da plaquinha
+                                     + vozes de intro) baixa ao entrar; notas/loops
+                                     sao por banco, sob demanda. */
+                                  if (window.BeemoEnsureGroup) {
+                                  window.BeemoEnsureGroup('music_open');
+                                  }
+                                  this.warmCurrent();
                                   
                                   BMO.face.show();
                                   
@@ -228,23 +269,8 @@
                                                       
                                                       BMO.face.randomReactionClip(['music_intro1', 'music_intro2', 'music_intro3', 'music_intro4', 'music_intro5', 'music_intro6']);
                                                       
-                                                      /* v12: o instrumento abre ao fim do
-                                                         deslize, SEM esperar o preload das
-                                                         57 notas. Antes o blockAll (overlay
-                                                         invisivel) + botoes apertados ficavam
-                                                         ate o preloadSet terminar -- no iPhone,
-                                                         onde preload de <audio> e so uma dica
-                                                         e loadeddata pode nao disparar sem
-                                                         play() no gesto, isso esticava ate o
-                                                         watchdog de 10s com a circuit board
-                                                         congelada e toque nenhum respondendo
-                                                         (o erro ao abrir a Musica, nos dois
-                                                         idiomas: nota nao e fala). O preload
-                                                         continua em segundo plano e cada nota/
-                                                         loop tambem toca sob demanda no toque
-                                                         (js/audio.js + shim), entao nada fica
-                                                         esperando ele. */
-                                                      BMO.audio.preloadSet('music_all');
+                                                      /* v12/v15: abre ao fim do deslize, sem esperar
+                                                         preload; nota/loop sob demanda no toque. */
                                                       
                                                       self.$view.find('.btn').removeClass('down');
                                                       
@@ -283,9 +309,15 @@
                                   BMO.audio.stop('music_rb2_loop');
                                   BMO.audio.stop('music_rb3_loop');
                                   
-                                  BMO.audio.unloadSet('music_loops');
-                                  
-                                  BMO.audio.unloadSet('music_all');
+                                  /* v15: sem unloadSet -- descarregar tudo fazia a
+                                     reentrada recriar 41 elementos e recarregar as
+                                     57 notas de novo. Elementos ja usados ficam em
+                                     cache (so os tocados); loops parados acima e
+                                     aquecimentos pendentes cancelados. */
+                                  if (this._warmTimers) {
+                                  this._warmTimers.forEach(clearTimeout);
+                                  this._warmTimers = null;
+                                  }
                                   
                                   $('.faceplate').show();
                                   $('.controls').show();

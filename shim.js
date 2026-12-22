@@ -1,4 +1,4 @@
-/* Beemo 2.2.14 — web shim layer.
+/* Beemo 2.2.15 — web shim layer.
    Loaded BEFORE the original app code. The original www/ HTML/CSS/JS is
    reused as-is; this file provides everything Cordova/PhoneGap used to
    provide (LowLatencyAudio, MicLevel, camera, notifications, IAP, ...)
@@ -662,7 +662,11 @@
 		entry.pool.forEach(function (el) {
 			el._beemoPlaying = false;
 			el.loop = false;
-			try { el.pause(); el.currentTime = 0; } catch (e) {}
+			/* v15: sem seek aqui. Nota do Music faz prestop+play a
+			   cada toque: dois seeks por toque no iOS = latencia.
+			   Quem busca e o attemptPlay, uma vez, e so se o
+			   elemento nao terminou (play apos ended ja recomeca). */
+			try { el.pause(); } catch (e) {}
 		});
 	}
 	function scheduleRetry(entry) {
@@ -685,6 +689,12 @@
 	function attemptPlay(entry) {
 		var pending = entry.pending;
 		if (!pending || pending.generation !== entry.generation) { return; }
+		/* v15: um toque = um som. Sem esta trava, o retryPending do
+		   touchstart seguinte (ou o timer) chamava attemptPlay de novo
+		   enquanto a promessa do play() ainda nao tinha resolvido --
+		   a nota do Music tocava DUAS vezes juntas, provado no
+		   harness (retryPending 1-11ms depois do play original). */
+		if (pending.inFlight) { return; }
 		if (Date.now() > pending.deadline) { scheduleRetry(entry); return; }
 		if (!entry.pool.length || entry.failed) {
 			/* v12: espera só o POOL existir (elementos criados),
@@ -732,11 +742,13 @@
 		el.volume = (el._beemoVolume == null ? 1 : el._beemoVolume);
 		try { el.playbackRate = el._beemoRate || 1; } catch (e) {}
 		el._beemoPlaying = true;
-		if (el.readyState > 0 && el.currentTime > 0.05) {
+		if (el.readyState > 0 && el.currentTime > 0.05 && !el.ended) {
 			try { el.currentTime = 0; } catch (e) {}
 		}
+		pending.inFlight = true;
 		var p;
 		try { p = el.play(); } catch (e) {
+			pending.inFlight = false;
 			el._beemoPlaying = false;
 			pending.attempts++;
 			scheduleRetry(entry);
@@ -744,9 +756,11 @@
 		}
 		if (p && p.then) {
 			p.then(function () {
+				pending.inFlight = false;
 				el._beemoUnlocked = true;
 				if (entry.pending === pending) { clearPending(entry); }
 			}, function () {
+				pending.inFlight = false;
 				el._beemoPlaying = false;
 				el._beemoUnlocked = false;
 				if (entry.pending === pending) {
@@ -755,6 +769,7 @@
 				}
 			});
 		} else {
+			pending.inFlight = false;
 			el._beemoUnlocked = true;
 			clearPending(entry);
 		}
@@ -1617,12 +1632,12 @@
 		startRequest: function () {}
 	};
 	window.AppVersion = {
-		get: function (success) { if (success) { success('2.2.14'); } }
+		get: function (success) { if (success) { success('2.2.15'); } }
 	};
 	window.device = {
 		model: 'Web',
 		platform: 'Web',
-		version: '2.2.14',
+		version: '2.2.15',
 		uuid: 'beemo-web'
 	};
 	window.Connection = {

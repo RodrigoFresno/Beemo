@@ -291,6 +291,22 @@
 				clientX = (touch.clientX != null) ? touch.clientX : touch.pageX;
 				clientY = (touch.clientY != null) ? touch.clientY : touch.pageY;
 
+				/* v15: touchmove sem freio fazia elementFromPoint +
+				   zepto + 4 getBoundingClientRect a cada movimento do
+				   dedo arrastando nos pads -- travava tocando. So
+				   reprocessa se o dedo andou >8px (trocar de pad
+				   continua imediato). */
+				if (e.type === 'touchmove' && this._touchPos &&
+						this._touchPos[touch.identifier]) {
+					var lp = this._touchPos[touch.identifier];
+					if (Math.abs(clientX - lp.x) < 8 &&
+							Math.abs(clientY - lp.y) < 8) {
+						continue;
+					}
+				}
+				if (!this._touchPos) { this._touchPos = {}; }
+				this._touchPos[touch.identifier] = { x: clientX, y: clientY };
+
 				targetEl = document.elementFromPoint(clientX, clientY);
 
 				$target = $(targetEl);
@@ -323,11 +339,11 @@
 
 		setButton: function (name, down) {
 			if (this.buttonInfo[name].down != down) {
-				/* v13: animação de apertado antes dos handlers
-				   (nota/loop), com mínimo visível em toque rápido. */
-				if (!this.buttonInfo[name].sticky) {
-					this.paintButton(name, down);
-				}
+				/* v13/v15: animação de apertado antes dos handlers
+				   (nota/loop), com mínimo visível em toque rápido, em
+				   TODOS os pads da plaquinha (bancos sticky também:
+				   classe .pressed separada do .down do banco ligado). */
+				this.paintButton(name, down);
 				// Detect that down was cancelled
 				var cancelUp = (this.eventObj.cancelled && this.eventObj.name == name && !down);
 
@@ -365,24 +381,27 @@
 		}, // setButton()
 
 		paintButton: function (name, down) {
-			var btn = this.buttonInfo[name];
+			var btn = this.buttonInfo[name], self = this;
+			var paint = function (on) {
+				self.buttonEls[name].toggleClass('pressed', on);
+				if (!btn.sticky) {
+					self.buttonEls[name].toggleClass('down', on);
+				}
+			};
 			if (down) {
 				btn._downAt = Date.now();
 				if (btn._paintTimer) {
 					clearTimeout(btn._paintTimer);
 					btn._paintTimer = null;
 				}
-				this.buttonEls[name].toggleClass('down', true);
+				paint(true);
 			} else if (btn._downAt && Date.now() - btn._downAt < 110) {
-				var self = this;
 				btn._paintTimer = setTimeout(function () {
 					btn._paintTimer = null;
-					if (!self.buttonInfo[name].down) {
-						self.buttonEls[name].toggleClass('down', false);
-					}
+					if (!self.buttonInfo[name].down) { paint(false); }
 				}, 110 - (Date.now() - btn._downAt));
 			} else {
-				this.buttonEls[name].toggleClass('down', false);
+				paint(false);
 			}
 		},
 
