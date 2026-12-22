@@ -147,6 +147,19 @@
 		init: function (settings) {
 			$.extend(this, settings);
 
+			/* v13: buttonInfo/fingers são do protótipo (compartilhados
+			   entre entradas na Música): sem reset, botão nascia
+			   "apertado" da visita anterior e não animava nem
+			   disparava. Estado limpo a cada entrada. */
+			this.fingers = {};
+			this.sticky_groups_active = {};
+			for (var bn in this.buttonInfo) {
+				this.buttonInfo[bn].down = false;
+				if (this.buttonInfo[bn].sticky) {
+					this.buttonInfo[bn].sticky_down = false;
+				}
+			}
+
 			this.initButtons();
 
 			this.addHandlers();
@@ -310,6 +323,11 @@
 
 		setButton: function (name, down) {
 			if (this.buttonInfo[name].down != down) {
+				/* v13: animação de apertado antes dos handlers
+				   (nota/loop), com mínimo visível em toque rápido. */
+				if (!this.buttonInfo[name].sticky) {
+					this.paintButton(name, down);
+				}
 				// Detect that down was cancelled
 				var cancelUp = (this.eventObj.cancelled && this.eventObj.name == name && !down);
 
@@ -339,17 +357,34 @@
 					$(this.buttonInfo[name].parent).attr('class', classes);
 
 				} else {
-					if (this.buttonInfo[name].sticky) {
-						if (down) {
-							this.setStickyButton(name, !this.buttonInfo[name].sticky_down);
-						}
-
-					} else {
-						this.buttonEls[name].toggleClass('down', down);
+					if (this.buttonInfo[name].sticky && down) {
+						this.setStickyButton(name, !this.buttonInfo[name].sticky_down);
 					}
 				}
 			}
 		}, // setButton()
+
+		paintButton: function (name, down) {
+			var btn = this.buttonInfo[name];
+			if (down) {
+				btn._downAt = Date.now();
+				if (btn._paintTimer) {
+					clearTimeout(btn._paintTimer);
+					btn._paintTimer = null;
+				}
+				this.buttonEls[name].toggleClass('down', true);
+			} else if (btn._downAt && Date.now() - btn._downAt < 110) {
+				var self = this;
+				btn._paintTimer = setTimeout(function () {
+					btn._paintTimer = null;
+					if (!self.buttonInfo[name].down) {
+						self.buttonEls[name].toggleClass('down', false);
+					}
+				}, 110 - (Date.now() - btn._downAt));
+			} else {
+				this.buttonEls[name].toggleClass('down', false);
+			}
+		},
 
 		setStickyButton: function (name, sticky_down) {
 			var sticky_group,

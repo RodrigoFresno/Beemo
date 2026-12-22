@@ -12,7 +12,7 @@
    Trocar a versão abaixo limpa os caches antigos na ativação. */
 'use strict';
 
-var CACHE = 'beemo-v12';
+var CACHE = 'beemo-v13';
 
 self.addEventListener('install', function (event) {
 	self.skipWaiting();

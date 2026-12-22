@@ -1,4 +1,4 @@
-/* Beemo 2.2.5 — web shim layer.
+/* Beemo 2.2.13 — web shim layer.
    Loaded BEFORE the original app code. The original www/ HTML/CSS/JS is
    reused as-is; this file provides everything Cordova/PhoneGap used to
    provide (LowLatencyAudio, MicLevel, camera, notifications, IAP, ...)
@@ -9,12 +9,16 @@
    e botões com sons diferentes derivados dos clipes originais de UI),
    sem duplicar o clique de ação do mesmo aperto.
    v12: Music abre sem esperar o preload das 57 notas (gate de até
-   10s no iPhone) e nota/loop toca sob demanda no toque. */
+   10s no iPhone) e nota/loop toca sob demanda no toque.
+   v13: anti-lag — fila de voz com prazo curto e sem prorrogação,
+   som para ao sair do app, preload leve (só o 1º elemento carrega),
+   unlock sem varrer todos os pools a cada toque. Versão visível na
+   tela de boot sobe a cada publicação (regra do Rodrigo). */
 (function () {
 	'use strict';
 
 	var BeemoWeb = window.BeemoWeb = {
-		version: 'v12',
+		version: 'v13',
 		scale: 1,
 		standalone: false,
 		physH: 0,
@@ -618,7 +622,7 @@
 
 	function makeElement(path, priority, volume, rate) {
 		var el = document.createElement('audio');
-		el.preload = 'auto';
+		el.preload = 'none'; /* v13: preload auto em centenas de elementos pesava tudo */
 		el.playsInline = true;
 		el.muted = false;
 		el._beemoVolume = (volume == null ? 1 : volume);
@@ -727,7 +731,9 @@
 		el.volume = (el._beemoVolume == null ? 1 : el._beemoVolume);
 		try { el.playbackRate = el._beemoRate || 1; } catch (e) {}
 		el._beemoPlaying = true;
-		try { el.currentTime = 0; } catch (e) {}
+		if (el.readyState > 0 && el.currentTime > 0.05) {
+			try { el.currentTime = 0; } catch (e) {}
+		}
 		var p;
 		try { p = el.play(); } catch (e) {
 			el._beemoPlaying = false;
@@ -791,8 +797,8 @@
 			waitingLoad: false,
 			/* Clique físico atrasado demais não faz sentido: prazo
 			   curto; fala/clique de ação mantêm o prazo generoso. */
-			deadline: Date.now() + (entry.click ? 4000 :
-				(entry.reliable ? 45000 : 15000))
+			deadline: Date.now() + (entry.click ? 900 :
+				(entry.reliable ? 8000 : 5000))
 		};
 		attemptPlay(entry);
 	}
@@ -804,9 +810,13 @@
 				clearTimeout(entry.pending.timer);
 				entry.pending.timer = null;
 			}
-			/* Gesto novo = nova chance de verdade; estende o prazo. */
-			entry.pending.deadline = Date.now() +
-				(entry.reliable ? 45000 : 15000);
+			/* v13: gesto novo retenta, mas NÃO prorroga o prazo —
+			   prorrogar fazia fala represada tocar muito depois,
+			   já fora do módulo/app. Venceu o prazo, descarta. */
+			if (Date.now() > entry.pending.deadline) {
+				clearPending(entry);
+				return;
+			}
 			attemptPlay(entry);
 		});
 	}
@@ -817,11 +827,19 @@
 	/* Os próximos toques continuam o lote; play real pendente retenta   */
 	/* antes de qualquer unlock decorativo.                              */
 	var UNLOCK_BATCH = 2;
+	var UNLOCK_IDS = ['phys_dpad', 'phys_triangle', 'phys_red',
+		'phys_green', 'phys_menu', 'phys_select2',
+		'uiselect', 'uiconfirm', 'uicancel'];
 	function unlockAudio() {
 		retryPending();
-		var candidates = extraAudio.slice();
-		Object.keys(clips).forEach(function (id) {
-			clips[id].pool.forEach(function (el) { candidates.push(el); });
+		/* v13: nada de montar lista com todos os pools (centenas de
+		   elementos) a cada toque — só os cliques/UI destravam
+		   decorativamente, e eles são estes nove. */
+		var candidates = [];
+		UNLOCK_IDS.forEach(function (id) {
+			if (clips[id]) {
+				clips[id].pool.forEach(function (el) { candidates.push(el); });
+			}
 		});
 		candidates = candidates.filter(function (el) {
 			/* Só cliques/UI destravam decorativamente; fala destrava no
@@ -941,7 +959,7 @@
 				var settled = false;
 				var timer = setTimeout(function () {
 					if (!settled) { settled = true; cleanup(); resolve(entry); }
-				}, 3000);
+				}, 700); /* v13: era 3s; preload é dica, não gate */
 				function cleanup() {
 					clearTimeout(timer);
 					first.removeEventListener('canplaythrough', ok);
@@ -961,9 +979,10 @@
 				first.addEventListener('canplaythrough', ok);
 				first.addEventListener('loadeddata', ok);
 				first.addEventListener('error', bad);
-				entry.pool.forEach(function (el) {
-					try { el.load(); } catch (e) {}
-				});
+				/* v13: só o primeiro elemento carrega no preload;
+				   os outros nascem sob demanda no play. Carregar
+				   todos os pools de todos os módulos era o lag. */
+				try { first.load(); } catch (e) {}
 				if (first.readyState >= 2) { ok(); }
 			});
 		});
@@ -973,6 +992,17 @@
 		return entry.ready;
 	}
 
+	/* v13: sair do app cala tudo — pendentes cancelados, loops e
+	   falas pausados. Sem isso o som continuava depois de sair. */
+	function stopAllAudio() {
+		Object.keys(clips).forEach(function (id) { stopEntry(clips[id]); });
+		extraAudio.forEach(function (el) {
+			el._beemoPlaying = false;
+			el.loop = false;
+			try { el.pause(); } catch (e) {}
+		});
+	}
+	window.BeemoWeb.stopAllAudio = stopAllAudio;
 	function stopSpeech() {
 		Object.keys(clips).forEach(function (id) {
 			if (isSpeechPath(clips[id].canonical)) { stopEntry(clips[id]); }
@@ -1611,12 +1641,12 @@
 		startRequest: function () {}
 	};
 	window.AppVersion = {
-		get: function (success) { if (success) { success('2.2.5'); } }
+		get: function (success) { if (success) { success('2.2.13'); } }
 	};
 	window.device = {
 		model: 'Web',
 		platform: 'Web',
-		version: '2.2.5',
+		version: '2.2.13',
 		uuid: 'beemo-web'
 	};
 	window.Connection = {
@@ -1699,10 +1729,12 @@
 	/* Cordova 'resign' (games/parade pause) -> page visibility. */
 	document.addEventListener('visibilitychange', function () {
 		if (document.hidden) {
+			stopAllAudio();
 			try { document.dispatchEvent(new Event('resign')); } catch (e) {}
 		}
 	});
 	window.addEventListener('pagehide', function () {
+		stopAllAudio();
 		try { document.dispatchEvent(new Event('resign')); } catch (e) {}
 	});
 

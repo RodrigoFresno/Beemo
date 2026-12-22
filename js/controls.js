@@ -75,6 +75,8 @@
 		},
 
 		init: function () {
+			this.fingers = {};
+			for (var bn in this.buttons) { this.buttons[bn].down = false; }
 			this.initButtons();
 
 			this.addHandlers();
@@ -254,10 +256,12 @@
 
 		setButton: function (name, down) {
 			if (this.buttons[name].down != down) {
-				/* Clique físico no aperto, antes dos handlers da ação
-				   (o shim suprime o clique de ação do mesmo aperto:
-				   um clique só). Só na transição para baixo: segurar/
-				   arrastar não repete, trocar de direção clica de novo. */
+				/* v13: animação de apertado PRIMEIRO, antes de clique
+				   e handlers da ação — handler pesado (troca de
+				   módulo, áudio) atrasava o paint e o botão parecia
+				   não apertar. Toque rápido mantém o .down por
+				   ~110ms para a animação ser vista. */
+				this.paintButton(name, down);
 				if (down && window.BeemoWeb && window.BeemoWeb.physicalClick) {
 					window.BeemoWeb.physicalClick(name);
 				}
@@ -280,23 +284,42 @@
 				}
 
 				this.buttons[name].down = down;
+			}
+		},
 
-				if (this.buttons[name].parent) {
-					var classes = $(this.buttons[name].parent).attr('class');
-
-					classes = classes.replace(/\s?child_[^\s]+\s?/, ' ').replace(/\s?down\s?/, ' ');
-					if (down) {
-						classes += ' down';
-						classes += ' child_' + name;
-					}
-					
-					classes = classes.split(/\s+/).join(' ');
-
-					$(this.buttons[name].parent).attr('class', classes);
-
-				} else {
-					BMO.controls[name].toggleClass('down', down);
+		paintButton: function (name, down) {
+			var btn = this.buttons[name];
+			if (down) {
+				btn._downAt = Date.now();
+				if (btn._paintTimer) {
+					clearTimeout(btn._paintTimer);
+					btn._paintTimer = null;
 				}
+			} else if (btn._downAt && Date.now() - btn._downAt < 110) {
+				var self = this;
+				btn._paintTimer = setTimeout(function () {
+					btn._paintTimer = null;
+					if (!self.buttons[name].down) {
+						self.applyButtonClass(name, false);
+					}
+				}, 110 - (Date.now() - btn._downAt));
+				return;
+			}
+			this.applyButtonClass(name, down);
+		},
+
+		applyButtonClass: function (name, down) {
+			if (this.buttons[name].parent) {
+				var classes = $(this.buttons[name].parent).attr('class');
+				classes = classes.replace(/\s?child_[^\s]+\s?/, ' ').replace(/\s?down\s?/, ' ');
+				if (down) {
+					classes += ' down';
+					classes += ' child_' + name;
+				}
+				classes = classes.split(/\s+/).join(' ');
+				$(this.buttons[name].parent).attr('class', classes);
+			} else {
+				BMO.controls[name].toggleClass('down', down);
 			}
 		}
 	}); // BMO.ControlPanel

@@ -180,11 +180,9 @@
 		}
 		scanStyles(document);
 	}
+	/* v13: uma vez só (antes: carga + DOMContentLoaded + load,
+	   três varreduras/decodificações competindo com a abertura). */
 	rewriteSheets();
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', rewriteSheets);
-	}
-	window.addEventListener('load', rewriteSheets);
 
 	/* ---- fetch / XHR (downloads de ringtone/wallpaper, etc.) ---- */
 	if (window.fetch) {

@@ -902,6 +902,13 @@
 				});
 
 				var done = 0, next = 0, finished = false;
+				/* v13: geração por set — sair do módulo (unloadSet)
+				   cancela os preloads que ainda nem lançaram, em vez
+				   de continuarem competindo com a tela seguinte. */
+				var gen = (this._preloadGen = this._preloadGen || {});
+				gen[setName] = (gen[setName] || 0) + 1;
+				var myGen = gen[setName];
+				var selfRef = this;
 				var finishOne = function () {
 					done++;
 					if (progress) { progress(done / names.length); }
@@ -916,9 +923,12 @@
 				};
 				var launch = function () {
 					if (next >= names.length) { return; }
+					if (gen[setName] !== myGen) { return; } /* saiu do módulo */
 					self.preload(names[next++], finishOne);
 				};
-				for (i = 0; i < Math.min(6, names.length); i++) {
+				/* v13: 3 por vez (era 6) — preload em massa de
+				   <audio> no iPhone é o que travava menu/botões. */
+				for (i = 0; i < Math.min(3, names.length); i++) {
 					launch();
 				}
 				/* Watchdog: callers hold BMO.blockAll(true) until this
@@ -938,6 +948,10 @@
 			}, // preloadSet()
 
 			unloadSet: function (setName, callback) {
+				if (this._preloadGen) {
+					this._preloadGen[setName] =
+						(this._preloadGen[setName] || 0) + 1;
+				}
 				var self = this,
 					set = this.sets[setName],
 					names = [],
