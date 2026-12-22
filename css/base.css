@@ -1,0 +1,1144 @@
+/** **********************************************************
+ *
+ *	Main
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ * TODO: make sure all -webkit prefixed properties get a non prefixed equivalent for future compatibility
+ *
+ */
+
+
+/**
+ * Resets / Generic
+ */
+* {
+	margin: 0;
+	padding: 0;
+}
+
+	* {
+		/* TODO: these should be applied to any element that has touch events.  Is this * selector a problem?  what about applying via JS when listeners are attached? */
+		-webkit-tap-highlight-color: rgba(0,0,0,0);
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+ul, ol, ul li, ol li {
+	list-style: none;
+}
+
+/* TODO: I should probably have a non transformed hide too */
+.hide {
+	-webkit-transform: translate3d(-2000px, 0, 0) !important;
+	transform: translate3d(-2000px, 0, 0) !important;
+	/* NOTE: changing other styles here (like z-index) can dramatically slow down adding or removing this class */
+}
+
+/* TODO: we only need to be using this for testing in Mobile Safari Simulator... not for PhoneGap */
+@font-face {
+	font-family: "Drid Herder Solid";
+	src: url("../Drid Herder Solid.ttf");
+}
+
+/* TODO: we only need to be using this for testing in Mobile Safari Simulator... not for PhoneGap */
+@font-face {
+	font-family: "Wendy";
+	src: url("../wendy.ttf");
+}
+
+
+/**
+ * Crop/Container
+ */
+html, body {
+	background: #000;
+	width: 100%;
+	height: 100%;
+}
+
+.crop {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+.container {
+	overflow: hidden;
+	position: absolute;
+	width: 384px; /* 768/2 */
+	height: 568px; /* 1136/2 */
+	left: -32px; /*(768-640)/2/2*/
+	top: -44px; /*(1136-960)/2/2*/
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+.blockAll {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 1001;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+	display: none;
+}
+
+
+/**
+ * Faceplate
+ */
+.faceplate {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	background: url(images/faceplate_detached.png) 0 0 no-repeat;
+	background-size: 100%;
+	pointer-events: none;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+	-webkit-transition: -webkit-transform 1000ms ease-in-out;
+	transition: transform 1000ms ease-in-out;
+	/*opacity: 0.5; /* /// */
+}
+
+/*	.faceplate p {
+		margin-top: 25px;
+		margin-left: 200px;
+		font-family: "Drid Herder Solid";
+		font-size: 30px;
+	}
+
+		.faceplate p:first-child {
+			margin-top: 350px;
+		}*/
+
+
+	.faceplate.detached,
+	.controls.detached {
+		-webkit-transition: -webkit-transform 1000ms ease-in-out;
+		transition: transform 1000ms ease-in-out;
+		-webkit-transform: translate3d(0, 568px, 0);
+		transform: translate3d(0, 568px, 0);
+	}
+
+
+/**
+ * Buttons / Controls
+ */
+.controls {
+	position: absolute;
+	left: 0;
+	top: 310px;
+	width: 100%;
+	height: 258px;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+	-webkit-transition: -webkit-transform 1000ms ease-in-out;
+	transition: transform 1000ms ease-in-out;
+}
+
+.btn {
+	position: absolute;
+	overflow: hidden;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+/*	-webkit-tap-highlight-color: rgba(0,0,0,0);
+	-webkit-user-select: none;*/
+	user-select: none;*/;
+}
+
+	.btn span {
+		display: block;
+		height: 100%;
+		background: url(images/all_buttons_unpacked.png) 0 0 no-repeat;
+		background-size: 256px;
+	}
+
+		/* /// 
+		*.down {
+			background: red !important;
+		}*/
+
+	/* Note that these main control panel button positions and paddings are NOT exactly half that of iPad values */
+
+	.btn.btnmainmenu {
+		left: 284px;
+		top: 5px;
+		width: 21px;
+		height: 21px;
+		padding: 10px;
+	}
+
+		.btn.btnmainmenu span {
+			background-position: -118px -391px;
+		}
+
+			.btn.btnmainmenu.down span {
+				background-position: -139px -391px;
+			}
+
+	.btn.btnarrows {
+		left: 65px;
+		top: 40px;
+		width: 118px;
+		height: 113px;
+		padding: 10px;
+	}
+
+		.btn.btnarrows span {
+			background-position: 0 -226px;
+		}
+
+			.btn.btnarrows.down.child_up span {
+				background-position: 0 0;
+			}
+
+			.btn.btnarrows.down.child_down span {
+				background-position: -118px 0;
+			}
+
+			.btn.btnarrows.down.child_left span {
+				background-position: 0 -113px;
+			}
+
+			.btn.btnarrows.down.child_right span {
+				background-position: -118px -113px;
+			}
+
+		.btn.btnarrows span.btnup,
+		.btn.btnarrows span.btndown,
+		.btn.btnarrows span.btnleft,
+		.btn.btnarrows span.btnright {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 40%;
+			height: 40%;
+			background-image: none;
+		}
+
+			.btn.btnarrows span.btnup {
+				left: 30%;
+				height: 40%;
+			}
+
+			.btn.btnarrows span.btndown {
+				left: 30%;
+				top: 64%;
+				height: 36%;
+			}
+
+			.btn.btnarrows span.btnleft {
+				width: 38%;
+				top: 30%;
+			}
+
+			.btn.btnarrows span.btnright {
+				width: 38%;
+				left: 62%;
+				top: 30%;
+			}
+
+	.btn.btntriangle {
+		left: 214px;
+		top: 51px;
+		width: 58px;
+		height: 56px;
+		padding: 8px;
+	}
+
+		.btn.btntriangle span {
+			background-position: -118px -292px;
+		}
+
+			.btn.btntriangle.down span {
+				background-position: -176px -292px;
+			}
+
+	.btn.btnred {
+		left: 227px;
+		top: 134px;
+		width: 60px;
+		height: 66px;
+		padding: 5px 5px 10px 10px;
+	}
+
+		.btn.btnred span {
+			background-position: -118px -226px;
+		}
+
+			.btn.btnred.down span {
+				background-position: -178px -226px;
+			}
+
+	.btn.btngreen {
+		left: 293px;
+		top: 95px;
+		width: 37px;
+		height: 42px;
+		padding: 10px 10px 5px 5px;
+	}
+
+		.btn.btngreen span {
+			background-position: -118px -349px;
+		}
+
+			.btn.btngreen.down span {
+				background-position: -155px -349px;
+			}
+
+
+/**
+ * BMO's Screen
+ */
+.bmoscreen {
+	position: absolute;
+	left: 36px;
+	top: 51px;
+	width: 313px;
+	height: 258px;
+	background: #1d3934;
+	overflow: hidden;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+
+/**
+ * Faces
+ */
+.faces {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: #d2fde4;
+/*	-webkit-user-select: none;
+	-webkit-tap-highlight-color: rgba(0,0,0,0);*/
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.faces.iris {
+		background: #3e393a;
+	}
+
+	.faces .sprite {
+		z-index: 1;
+	}
+
+	.faces .iris_dot {
+		position: absolute;
+		left: 15%;
+		top: 18%;
+		width: 25px;
+		height: 25px;
+		border-radius: 25px;
+		background: #000;
+		display: none;
+	}
+
+		.faces.iris .iris_dot {
+			display: block;
+		}
+
+	.eye {
+		position: absolute;
+		width: 30px;
+		height: 30px;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+		z-index: 30;
+		/*outline: 1px solid red;*/
+	}
+
+		.eye.left {
+			left: 47px;
+			top: 90px;
+		}
+
+		.eye.right {
+			left: 237px;
+			top: 90px;
+		}
+
+		.eye.center {
+			left: 120px;
+			top: 90px;
+			width: 80px;
+		}
+
+
+/**
+ * BMOs Preloader
+ */
+.bmos {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	font-family: "Drid Herder Solid";
+	-webkit-font-smoothing: none;
+	color: #17f588;
+	background: #1d3934;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+	-webkit-transition: left 300ms linear;
+	transition: left 300ms linear;
+	z-index: 90;
+}
+
+	.bmos p {
+		font-size: 16px;
+		line-height: 1.24em;
+		padding-left: 1.3em;
+	}
+
+		.bmos p:first-child {
+			padding-top: 0.45em;
+		}
+
+
+/**
+ * Menu
+ */
+.screenmenus {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+
+	.menuparent.animated {
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+		-webkit-transition: left 300ms ease;
+		transition: left 300ms ease;
+	}
+
+/*	.menuparent.showsub,
+	.showsub .menuparent {
+		left: -100%;
+	}*/
+
+
+.menu {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	color: #17f588;
+	background: #1d3934;
+	font-size: 24px;
+	line-height: 1.24em;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.submenu {
+		left: 100%;
+	}
+
+		.submenu[data-level="1"] {
+			left: 100%;
+		}
+
+		.submenu[data-level="2"] {
+			left: 200%;
+		}
+
+		.submenu[data-level="3"] {
+			left: 300%;
+		}
+
+		.submenu[data-level="4"] {
+			left: 400%;
+		}
+
+		.submenu.hide {
+			left: 0 !important;
+		}
+
+	.menu > ul {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		font-family: "Drid Herder Solid";
+		-webkit-font-smoothing: none;
+		padding-top: 0.5em;
+	}
+
+		.menu > ul li {
+			position: relative;
+			padding-left: 1.5em;
+			text-transform: uppercase;
+/*			-webkit-tap-highlight-color: rgba(0,0,0,0);
+			-webkit-user-select: none;*/
+			user-select: none;*/;
+		}
+
+			.menu > ul li:before {
+				position: absolute;
+				left: 0.75em;
+				top: 0;
+				content: "> ";
+			}
+
+			.menu > ul li.big {
+				font-size: 30px;
+				padding-left: 0.5em;
+				line-height: 48px;
+				text-align: center;
+			}
+
+			.menu > ul li.small {
+				font-size: 16px;
+				padding-left: 0;
+				text-align: center;
+			}
+
+				.menu > ul li.big:before,
+				.menu > ul li.small:before {
+					content: "";
+					display: none;
+				}
+
+			.menu > ul li.locked {
+				color: #288556;
+				padding-right: 1.5em;
+			}
+
+			.menu > ul li.active {
+				background: #17f588;
+				color: #1d3934;
+			}
+
+				.menu > ul li.locked.active {
+					background: #17f588 url(images/icon_lock.png) 90% center no-repeat;
+					background-size: 15px 18px;
+					color: #1d3934;
+				}
+
+					#mainmenu.menu > ul li.locked.active {
+						background-position: 85% center;
+					}
+
+	/* TODO: for testing */
+	.submenu h1 {
+		margin-top: 40%;
+		font-size: 48px;
+		text-align: center;
+		font-family: "Drid Herder Solid";
+		-webkit-font-smoothing: none;
+	}
+	/* */
+
+	.submenu.upgrade {
+		background-image: url(images/txt_upgrade.png);
+		background-position: center 12%;
+		background-repeat: no-repeat;
+		background-size: 238px 74px;
+	}
+
+		.submenu.upgrade ul {
+			position: static;
+			height: auto;
+			left: auto;
+			top: auto;
+		}
+
+		.submenu.upgrade p {
+			color: #fff;
+			text-transform: uppercase;
+			text-align: center;
+			font-size: 16px;
+			line-height: 1.5em;
+			padding: 0 2em;
+			margin-top: 32%;
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+		}
+
+	.submenu.coming_soon {
+		background: url(images/coming_soon_sword.png) center top no-repeat;
+		background-size: 35px;
+	}
+
+		.submenu.coming_soon p {
+			color: #fff;
+			text-transform: uppercase;
+			text-align: center;
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+			font-size: 200%;
+			line-height: 1em;
+			padding-top: 1.25em;
+			text-shadow: 0.1em 0.1em 0 #1d3934;
+		}
+
+		.submenu.coming_soon > ul {
+			position: absolute;
+			left: 0;
+			top: auto;
+			bottom: 0;
+			padding-bottom: 0.5em;
+			width: 100%;
+			height: auto;
+			z-index: 2;
+			font-size: 16px;
+		}
+
+			.submenu.coming_soon > ul > li {
+				padding-left: 1.3em;
+			}
+
+				.submenu.coming_soon > ul > li:before {
+					content: "";
+				}
+
+	/* TODO: I could probably generalize these scrollbar styles for all menus that use them right? */
+	#mainmenu div.scrollbar {
+		position: absolute;
+		right: -0.25em;
+		top: 0;
+		width: 1.75em;
+		height: 100%;
+		background: #1d3934;
+		-webkit-box-sizing: border-box;
+		box-sizing: border-box;
+		box-sizing: border-box;
+		padding: 0.4em 0 0.29em 0.25em;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+		#mainmenu div.scrollbar span.handle {
+			display: block;
+			position: relative;
+			left: 0;
+			top: 0%;
+			width: 0.75em;
+			height: 45%;
+			background: #17f588;
+		}
+
+	#mainmenu ul > li.legal {
+		font-size: 18px;
+		padding-left: 1em;
+	}
+
+		#mainmenu ul > li.legal:before,
+		#mainmenu ul > li.spacer_only:before {
+			content: "";
+		}
+
+		#mainmenu ul > li.spacer_only {
+			margin-bottom: 1em;
+			height: 0;
+		}
+
+/**
+ * Menu Help
+ */
+.instructionsView {
+	position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(35, 31, 32, 0.8) url(images/inst_black_overlay_cutout.png) -3000px 0 no-repeat;
+    background-size: 100%;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    opacity: 0;
+    -webkit-transition: opacity 500ms ease;
+    transition: opacity 500ms ease;
+}
+
+	.instructionsView.fade {
+		opacity: 1;
+	}
+
+	.instructionsView.help3 {
+		background-color: transparent;
+		background-position: 0 0;
+	}
+
+	.help {
+		position: absolute;
+		background: 0 0 no-repeat;
+		background-size: 100%;
+		visibility: hidden;
+	}
+
+		#help1 {
+			background-image: url(images/inst_dpad_btn.png);
+			left: 84px;
+			top: 320px;
+			width: 300px;
+			height: 150px;
+		}
+
+		#help2 {
+			background-image: url(images/inst_red_btn.png);
+			left: -1px;
+			top: 423px;
+			width: 298px;
+			height: 106px;
+		}
+
+		#help3 {
+			background-image: url(images/inst_menu_item.png);
+			left: 25px;
+			top: 209px;
+			width: 359px;
+			height: 173px;
+		}
+
+		#help4 {
+			background-image: url(images/inst_triangle_btn.png);
+			left: -6px;
+			top: 345px;
+			width: 291px;
+			height: 112px;
+		}
+
+		#help5 {
+			background-image: url(images/inst_main_menu.png);
+			left: -3px;
+			top: 217px;
+			width: 318px;
+			height: 154px;
+		}
+
+			.help1 #help1,
+			.help2 #help2,
+			.help3 #help3,
+			.help4 #help4,
+			.help5 #help5 {
+				visibility: visible;
+			}
+
+
+/**
+ * Sprite / Spritesheet Animation
+ */
+.sprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+/*	-webkit-user-select: none;
+	-webkit-tap-highlight-color: rgba(0,0,0,0);*/
+    -webkit-transform-origin: 0 0;
+    transform-origin: 0 0;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+
+    .sprite canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        /* TODO: scaling with CSS width/height instead of transform scale may improve the speed of this on iPhone4 */
+	}
+
+    .sprite .sheet {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+    
+    .sprite .sheet .frame {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: hidden;
+    }
+
+    	.sprite .sheet.tz {
+	        -webkit-transform: translateZ(0);
+	        transform: translateZ(0);
+    	}
+
+    	.sprite .sheet.tz .frame {
+    		-webkit-transform: translateZ(0);
+    		transform: translateZ(0);
+    	}
+
+
+/**
+ * Game Containers And Screens
+ */
+.gamecontainer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 310px;
+	height: 255px;
+	font-family: "Wendy";
+	text-transform: uppercase;
+	-webkit-font-smoothing: none;
+	font-size: 38px;
+}
+
+	.gamecontainer .bottombar {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		height: 50px;
+		background: #000000;
+		z-index: 60;
+	}
+
+	.gamecontainer .screen {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+
+/**
+ * TV Schedule
+ */
+.schedule .gamecontainer {
+	background: url(../alarms/images/icons/alarm_icon_adventuretime.png) center 16% no-repeat;
+	background-size: 195px;
+	text-align: center;
+}
+
+	.schedule .copy {
+	}
+
+		.schedule .copy h2,
+		.schedule .copy h3,
+		.schedule .copy h4,
+		.schedule .copy .showtimes p strong {
+			color: #17f588;
+			font-weight: normal;
+			text-align: left;
+			font-size: 18px;
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+		}
+
+		.schedule .copy h2,
+		.schedule .copy h3 {
+			color: #fff;
+		}
+
+		.schedule .copy h2 {
+			padding-top: 0.45em;
+			text-align: center;
+		}
+
+		.schedule .copy h3 {
+			padding-top: 95px;
+			text-align: center;
+		}
+
+		.schedule .copy h4 {
+			padding-top: 0.9em;
+		}
+
+		.schedule .copy .showtimes {
+			display: inline-block;
+			margin: 0 auto;
+		}
+
+		.schedule .copy .showtimes p {
+			text-align: left;
+			color: #fff;
+			font-size: 15px;
+			font-family: "Wendy";
+			-webkit-font-smoothing: none;
+		}
+
+			.schedule .copy .showtimes p span {
+				font-size: 25px;
+			}
+
+
+
+/**
+ * Coming Soon View/Dialog also Upgrade View
+ */
+/* TODO: in a perfect world this fullscreen "app" and screens and buttons stuff would be generalized rather than duplicated in each */
+.comingSoon,
+.upgradeView {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	font-size: 10px;
+	background: rgba(0, 0, 0, 0.85);
+    opacity: 0;
+	display: none;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+    -webkit-transition: opacity 400ms ease;
+    transition: opacity 400ms ease;
+}
+
+	.comingSoon.fade,
+	.upgradeView.fade {
+		opacity: 1;
+	}
+
+	.comingSoon .screen,
+	.upgradeView .screen {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		left: 0;
+		top: 0;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+		.comingSoon h3,
+		.comingSoon .btn,
+		.upgradeView h3,
+		.upgradeView .btn {
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+			text-transform: uppercase;
+			text-align: center;
+		}
+
+		.comingSoon h3,
+		.upgradeView h3 {
+			color: #fff;
+			font-weight: normal;
+			font-size: 200%;
+		}
+
+		.upgradeView h3 {
+			color: #1d3934;
+		}
+
+
+	/* buttons */
+	.comingSoon .btn,
+	.upgradeView .btn {
+		position: static;
+		left: 0;
+		top: 0;
+		display: block;
+		height: 55px;
+		line-height: 60px;
+		font-size: 200%;
+		/*padding: 0 0.5em;
+		margin: 0 0.125em;*/
+		color: #17f588;
+		background: #1d3934;
+		border-radius: 5px;
+	}
+
+		.comingSoon .btn:active,
+		.upgradeView .btn:active {
+			color: #1d3934;
+			background: #17f588;
+		}
+
+	/* screens */
+	.comingSoon .message,
+	.upgradeView .message {
+		background: url(../images/UpgradeComingSoon.png?v2) center center no-repeat;
+		background-size: 384px;
+		text-align: center;
+	}
+
+		.upgradeView .message {
+			background-image: url(../images/UpgradeNow.png?v2);
+		}
+
+		.comingSoon .message h3 {
+			margin-top: 40%;
+		}
+
+			.comingSoon .message .btn.ok {
+				margin: 70% auto 0 auto;
+				width: 60%;
+			}
+
+		.upgradeView .message h3 {
+			margin-top: 32%;
+			margin-left: auto;
+			margin-right: auto;
+			width: 90%;
+		}
+
+			.upgradeView .message h3 span {
+				display: inline-block;
+				padding: 0 1.2em 0 1em;
+			}
+
+		.upgradeView .message h4 {
+			color: #fff;
+			font-family: sans-serif;
+			font-size: 250%;
+			text-transform: uppercase;
+			text-shadow: 0 2px 0 #1d3934;
+		}
+
+		.upgradeView .product,
+		.upgradeView .status {
+			width: 300px;
+			margin: 60% auto 0 auto;
+			position: relative;
+		}
+
+			.upgradeView .product.hide {
+				position: absolute;
+			}
+
+			.upgradeView .product h4,
+			.upgradeView .product p {
+				float: left;
+				width: 55%;
+				/*-webkit-box-sizing: border-box;
+				box-sizing: border-box;*/
+			}
+
+				.upgradeView .product h4,
+				.upgradeView .product p.notice {
+					width: 40%;
+					margin-right: 5%;
+					clear: left;
+				}
+					.upgradeView .product p.notice {
+						margin-top: 4%;
+					}
+
+				.upgradeView .product .btn.no {
+					margin-top: 4%;
+					background: none;
+					color: #1d3934;
+					overflow: visible;
+					line-height: 1.2em;
+					height: 1.2em;
+				}
+
+					.upgradeView .product .btn.no span {
+						background: none;
+						display: inline-block;
+						border-bottom: 3px solid #1d3934;
+					}
+
+					.upgradeView .product .btn.no:active {
+					}
+
+						.upgradeView .product .btn.no:active span {
+							border-bottom-color: transparent;
+						}
+
+			.upgradeView .status h4 {
+				text-align: center;
+				font-size: 150%;
+			}
+
+			.upgradeView .status .btn.back {
+				margin: 6% auto 0 auto;
+				width: 60%;
+			}
+
+			.upgradeView .shade {
+				background: rgba(0, 0, 0, 0.75);
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 100%;
+				height: 100%;
+				z-index: 999;
+				-webkit-transform: translateZ(0);
+				transform: translateZ(0);
+			}
+
+	.upgradeView .restore h3 {
+		margin-top: 40%;
+		color: #fff;
+	}
+
+
+
+/**
+ * Carouselstronaut
+ */
+.carousel {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 1;
+	overflow: hidden;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.carousel ul.mover {
+		list-style: none;
+		position: absolute;
+		left: 0%;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+		.carousel .mover.snap {
+			-webkit-transition: left 400ms ease;
+			transition: left 400ms ease;
+		}
+
+		.carousel .mover li {
+			list-style: none;
+			position: absolute;
+			left: 0;
+			top: -200%; /* hide */
+			width: 100%;
+			height: 100%;
+			-webkit-transform: translateZ(0);
+			transform: translateZ(0);
+		}
+		
+			.carousel .mover li.inuse {
+				top: 0;
+			}
+
+
+/**
+ * Debug
+ */
+#graphAccel {
+	position: absolute;
+	left: 0;
+	top: 100px;
+	background: #000;
+	z-index: 999;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}

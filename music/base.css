@@ -1,0 +1,207 @@
+/** **********************************************************
+ *
+ *	Music
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+/* SIBLING! of .music (so that it can be pointer-events: none and overlap face) */
+.circuitboard {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	background: url(images/music_faceplate.png) 0 0 no-repeat;
+	background-size: 100%;
+	pointer-events: none;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+	/*opacity: 0.5; /* /// */
+}
+
+.music {
+	position: absolute;
+	left: 0;
+	top: 310px;
+	width: 100%;
+	height: 258px;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.music .btn {
+		width: 40px;
+		height: 40px;
+		/*background: rgba(255,0,0,0.25);*/
+	}
+
+		.music .btn span {
+			background: url(images/music_buttons_unpacked.png?v206) no-repeat;
+			background-size: 80px;
+		}
+
+		.music .btn.mbtnlight span {
+			background-position: left 0;
+		}
+
+			.music .btn.mbtnlight.down span {
+				background-position: right 0;
+			}
+
+		.music .btn.mbtndark span {
+			background-position: left -40px;
+		}
+
+			.music .btn.mbtndark.down span {
+				background-position: right -40px;
+			}
+
+		.music .btn.mbtnmainmenu span {
+			background-position: left -80px;
+		}
+
+			.music .btn.mbtnmainmenu.down span {
+				background-position: right -80px;
+			}
+
+	.music .mbtnmainmenu {
+		left: 287px;
+		top: -4px;
+	}
+
+	.music .mbtnup {
+		left: 112px;
+		top: 32px;
+	}
+
+	.music .mbtndown {
+		left: 112px;
+		top: 98px;
+	}
+
+	.music .mbtnleft {
+		left:  79px;
+		top: 65px;
+	}
+
+	.music .mbtnright {
+		left: 146px;
+		top: 65px;
+	}
+
+	.music .mbtntriangle {
+		left: 245px;
+		top: 48px;
+	}
+
+	.music .mbtnred {
+		left: 255px;
+		top: 121px;
+	}
+
+	.music .mbtngreen {
+		left: 300px;
+		top: 78px;
+	}
+
+	.music .btn.mwires {
+		width: 35px;
+		height: 49px;
+	}
+
+		.music .btn.mwires span {
+			background-position: 150px -120px;
+		}
+
+			.music .btn.mwires.down span {
+				background-position: left -120px;
+			}
+
+	.music .btn.mwires1 {
+		left: 195px;
+		top: 58px;
+	}
+
+	.music .btn.mwires2 {
+		left: 195px;
+		top: 108px;
+	}
+
+	.music .btn.mwires3 {
+		left: 195px;
+		top: 158px;
+	}
+
+
+	.music .bank_numbers {
+		position: absolute;
+		left: 52px;
+		top: 187px;
+		width: 279px;
+		height: 9px;
+		background: url(images/music_numbers.png) 0 0 no-repeat;
+		background-size: 279px;
+		pointer-events: none;
+		z-index: 2;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+	.music .btn.msbanks {
+		width: 32px;
+		height: 58px;
+		top: 148px;
+	}
+
+		.music .btn.msbanks span {
+			background-position: 80px -169px;
+		}
+
+			.music .btn.msbanks.down span {
+				background-position: left -169px;
+			}
+
+	.music .btn.msbank1 {
+		left: 40px;
+	}
+
+	.music .btn.msbank2 {
+		left: 70px;
+	}
+
+	.music .btn.msbank3 {
+		left: 100px;
+	}
+
+	.music .btn.msbank4 {
+		left: 130px;
+	}
+
+
+	.music .btn.mrbanks {
+		width: 36px;
+		height: 30px;
+		top: 175px;
+	}
+
+		.music .btn.mrbanks span {
+			background-position: 80px -169px;
+		}
+
+			.music .btn.mrbanks.down span {
+				background-position: -40px -169px;
+			}
+
+	.music .btn.mrbank1 {
+		left: 240px;
+	}
+
+	.music .btn.mrbank2 {
+		left: 275px;
+	}
+
+	.music .btn.mrbank3 {
+		left: 310px;
+	}

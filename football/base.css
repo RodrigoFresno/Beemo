@@ -1,0 +1,175 @@
+/** **********************************************************
+ *
+ *	Football
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+
+.football {
+
+}
+
+	.football .gamecontainer {
+		background: url(images/bg-tile.png) 0 0 repeat-x;
+		background-size: 5px;
+		font-size: 38px;
+	}
+
+		.football .gamecontainer.win {
+			background: #4EBBFF url(images/msg_youwin.png) center 15% no-repeat;
+			background-size: 240px;
+		}
+
+		.football .gamecontainer.lose {
+			background: #F31FFF url(images/msg_youlose.png) center 15% no-repeat;
+			background-size: 240px;
+		}
+
+	.football .topbar {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 15px;
+		background: #231f20;
+		z-index: 60;
+	}
+
+	.football .bottombar {
+		height: 50px;
+		background: #231f20;
+		z-index: 60;
+	}
+
+	.football .confetti {
+		background: url(images/confetti.png) left top no-repeat;
+		background-size: 620px;
+		display: none;
+	}
+
+		.football .confetti.shower {
+			display: block;
+		}
+
+		.football .confetti.alt {
+			background-position: right top;
+		}
+
+	.football .title {
+		background: #4EBBFF url(images/title.png) center center no-repeat;
+		background-size: 209px;
+		z-index: 90;
+	}
+
+	.football .instructions {
+		background: #000 url(images/instructions.png) center center no-repeat;
+		background-size: 209px;
+		z-index: 80;
+		color: #fff;
+	}
+
+		.football .instructions p {
+			width: 29%;
+			padding-left: 21%;
+			text-align: center;
+			float: left;
+			padding-top: 140px;
+		}
+
+			.football .instructions p.inst_kick {
+				padding-left: 3%;
+			}
+
+	.football .start {
+		background: #FCE330 url(images/start.png) center center no-repeat;
+		background-size: 310px;
+		z-index: 70;
+		line-height: 0.7em;
+		color: #000;
+	}
+
+		.football .start p {
+			padding: 0 10%;
+			padding-top: 5%;
+		}
+
+		.football .start .inst_one span {
+			color: #666;
+		}
+
+		.football .start .inst_two {
+			color: #F31FFF;
+		}
+
+		.football .start .inst_start {
+			padding-top: 25%;
+		}
+
+			.football .start .inst_start span {
+				border-bottom: 4px solid #000;
+				display: inline-block;
+				width: 3.75ex;
+			}
+
+	.football .scores,
+	.football .play_again {
+		line-height: 50px;
+		color: #fff;
+	}
+
+		.football .scores .score {
+
+		}
+
+		.football .scores .p1 {
+			float: left;
+			padding-left: 9%;
+		}
+
+		.football .scores .cpu {
+			float: right;
+			width: 43%;
+		}
+
+	.football .play_again {
+		display: none;
+		text-align: center;
+		padding-left: 0.25em;
+	}
+
+		.football .play_again span {
+			color: #666;
+			display: inline-block;
+			width: 0.75em;
+			text-align: center;
+		}
+
+			.football .play_again span.yes {
+				padding-left: 0.25em;
+			}
+
+			.football .play_again span.no {
+				text-align: left;
+			}
+
+			.football .play_again span.current {
+				color: #FCE330;
+			}
+
+	.football .resume {
+		background: rgba(0, 0, 0, 0.75);
+		color: #fff;
+		text-align: center;
+		z-index: 99;
+		display: none;
+	}
+
+		.football .resume p {
+			padding-top: 2.5em;
+		}
+
+		.football .resume span {
+			border-bottom: 4px solid #fff;
+		}

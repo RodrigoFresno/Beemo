@@ -1,0 +1,60 @@
+/** **********************************************************
+ *
+ *	Help Menu
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+/* TODO: this smaller menu size could be normalized into the main base.css instead of duplicated */
+.helpmenu .menu {
+	font-size: 18px;
+}
+
+	.helpmenu .menu > ul {
+		padding-top: 0.45em;
+	}
+
+		.helpmenu .menu > ul > li {
+			padding-left: 1.3em;
+		}
+
+			.helpmenu .menu > ul li:before {
+				content: "";
+			}
+
+		.helpmenu .menu > ul > li.bottomBack {
+			position: absolute;
+			left: 0;
+			bottom: 1em;
+			width: 100%;
+		}
+
+	.helpmenu .credits_full {
+		position: absolute;
+		left: 0;
+		top: 8%;
+		width: 100%;
+		background: url(images/credits_logos.png) center 35% no-repeat;
+		background-size: 273px;
+	}
+
+		.helpmenu .credits_half {
+			float: left;
+			width: 50%;
+			text-align: center;
+		}
+
+			.helpmenu .credits_half p {
+				color: #fff;
+				padding-left: 15px;
+			}
+
+			.helpmenu .credits_half h3 {
+				color: #fff;
+				font-size: 35px;
+				text-align: center;
+				font-weight: normal;
+				padding-top: 3em;
+				padding-left: 15px;
+			}

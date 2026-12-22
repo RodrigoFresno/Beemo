@@ -1,0 +1,69 @@
+/** **********************************************************
+ *
+ *	Wallpaper -- Borrows heavily from Camera
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.wallpaper .backgrounds .carousel li {
+		/* fit 1536x2048 background in carousel */
+		background-size: 852px;
+	}
+
+	.wallpaper .btn.ok {
+		height: 80px;
+		line-height: 85px;
+	}
+
+	.wallpaper .btn.quit {
+		background-size: 104px;
+		padding-left: 120px;
+		border-radius: 10px;
+	}
+
+	.wallpaper .dialog.show_instructions {
+		height: 700px;
+	}
+
+	.wallpaper .dialog .instructions p {
+		padding-left: 180px;
+	}
+
+		.wallpaper .dialog .instructions p span {
+			width: 160px;
+			height: 160px;
+			background-size: 320px;
+		}
+
+	.wallpaper .page_effect .sheet {
+		/* fit 1536x2048 background in carousel */
+		background-size: 852px;
+	}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

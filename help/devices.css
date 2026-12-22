@@ -1,0 +1,50 @@
+/** **********************************************************
+ *
+ *	Help Menu
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.helpmenu .menu {
+		font-size: 36px;
+	}
+
+		.helpmenu .credits_full {
+			background-size: 546px;
+		}
+
+		.helpmenu .credits_half p {
+			padding-left: 30px;
+		}
+
+		.helpmenu .credits_half h3 {
+			font-size: 70px;
+			padding-left: 30px;
+		}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

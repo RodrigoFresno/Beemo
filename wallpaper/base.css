@@ -1,0 +1,148 @@
+/** **********************************************************
+ *
+ *	Wallpaper -- Borrows heavily from Camera
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+
+.wallpaper .backgrounds .carousel li {
+	/* fit 1536x2048 background in carousel */
+	background-size: 426px;
+}
+
+.wallpaper .btn {
+	margin-bottom: 0.6em;
+}
+
+	.wallpaper .btn.ok {
+		font-size: 150%;
+		height: 40px;
+		line-height: 45px;
+	}
+
+	.wallpaper .btn.quit {
+		width: auto;
+		background-color: #1d3934;
+		background-size: 52px;
+		padding-left: 60px;
+		padding-right: 0.5em;
+		border-radius: 5px;
+	}
+
+		.wallpaper .btn.quit:active {
+			color: #1d3934;
+			background-color: #17f588;
+		}
+
+.wallpaper .dialog.show_instructions {
+	height: 350px;
+}
+
+.wallpaper .dialog .message.hide,
+.wallpaper .dialog .instructions.hide {
+	position: relative;
+}
+
+	.wallpaper .dialog .message.hide,
+	.wallpaper .dialog .instructions.hide {
+		position: absolute;
+	}
+
+.wallpaper .dialog .instructions {
+	width: 110%;
+	left: -5%;
+}
+
+	.wallpaper .dialog .instructions p {
+		position: relative;
+		text-align: left;
+		padding-left: 90px;
+	}
+
+		.wallpaper .dialog .instructions p span {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 80px;
+			height: 80px;
+			background: url(images/icons.png) left top no-repeat;
+			background-size: 160px;
+		}
+
+		.wallpaper .dialog .instructions p.i_photos span {
+			background-position: right top;
+		}
+
+		.wallpaper .dialog .instructions p.i_menu span {
+			background-position: left bottom;
+		}
+
+	.wallpaper .page_effect {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+		.wallpaper .page_effect .sheet {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			background-position: center top;
+			background-repeat: none;
+			/* fit 1536x2048 background in carousel */
+			background-size: 426px;
+			-webkit-transition: -webkit-transform 600ms ease;
+			transition: transform 600ms ease;
+			-webkit-transform: translate3d(0, 0, 0) rotate(0);
+			transform: translate3d(0, 0, 0) rotate(0);
+		}
+
+			.wallpaper .page_effect .sheet3 {
+				background-image: url(images/previews/wallpaper_03.jpg);
+				z-index: 1;
+			}
+
+				.wallpaper .page_effect.out .sheet3 {
+					z-index: 3;
+				}
+
+				.wallpaper .page_effect.uncover .sheet3 {
+					-webkit-transform: translate3d(150%, -20%, 0) rotate(-45deg);
+					transform: translate3d(150%, -20%, 0) rotate(-45deg);
+				}
+
+			.wallpaper .page_effect .sheet2 {
+				background-image: url(images/previews/wallpaper_02.jpg);
+				z-index: 2;
+				-webkit-transition-delay: 150ms;
+				transition-delay: 150ms;
+			}
+
+				.wallpaper .page_effect.uncover .sheet2 {
+					-webkit-transform: translate3d(150%, -20%, 0) rotate(-30deg);
+					transform: translate3d(150%, -20%, 0) rotate(-30deg);
+				}
+
+			.wallpaper .page_effect .sheet1 {
+				background-image: url(images/previews/wallpaper_01.jpg);
+				z-index: 3;
+				-webkit-transition-delay: 400ms;
+				transition-delay: 400ms;
+			}
+
+				.wallpaper .page_effect.out .sheet1 {
+					z-index: 1;
+				}
+
+				.wallpaper .page_effect.uncover .sheet1 {
+					-webkit-transform: translate3d(150%, -20%, 0) rotate(-15deg);
+					transform: translate3d(150%, -20%, 0) rotate(-15deg);
+				}

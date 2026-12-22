@@ -1,0 +1,70 @@
+/** **********************************************************
+ *
+ *	Parade
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.parade .start {
+		background-size: 630px;
+	}
+
+	.parade .words p {
+		font-size: 220px;
+	}
+
+	.parade .talk {
+		width: 212px;
+		height: 154px;
+		background-size: 512px;
+	}
+
+		.parade .talk.pulse {
+			background-position: -212px 0;
+		}
+
+	.parade .meter {
+		width: 422px;
+		height: 32px;
+		background-position: 0 -180px;
+		background-size: 512px;
+	}
+
+		.parade .meter span {
+			top: -4px;
+			width: 86px;
+			height: 52px;
+			background-position: -422px -180px;
+			background-size: 512px;
+		}
+
+	.parade .resume span {
+		border-bottom-width: 8px;
+	}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

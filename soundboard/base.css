@@ -1,0 +1,189 @@
+/** **********************************************************
+ *
+ *	Sound Board
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+.soundboard .gamecontainer {
+
+}
+
+	.soundboard .carousel {
+		height: 82%;
+	}
+
+		.soundboard .carousel li {
+			-webkit-box-sizing: border-box;
+			box-sizing: border-box;
+			box-sizing: border-box;
+			padding: 0 1em;
+			padding-top: 0.25em;
+			color: #fff;
+			text-align: center;
+			font-size: 40px;
+			line-height: 0.6em;
+			background-position: center bottom;
+			background-repeat: no-repeat;
+			background-size: 150px;
+		}
+
+			.soundboard .bmo 		{background-image: url(images/sb_bmo.png);}
+			.soundboard .finn 		{background-image: url(images/sb_finn.png);}
+			.soundboard .jake 		{background-image: url(images/sb_jake.png);}
+			.soundboard .iceking 	{background-image: url(images/sb_iceking.png);}
+			.soundboard .lsp 		{background-image: url(images/sb_lsp.png);}
+			.soundboard .bubblegum	{background-image: url(images/sb_bubblegum.png);}
+			.soundboard .marceline  {background-image: url(images/sb_marceline.png);}
+
+		/*
+		.soundboard .carousel li {
+			-webkit-box-sizing: border-box;
+			box-sizing: border-box;
+			box-sizing: border-box;
+			padding: 0 1em;
+			padding-top: 0.25em;
+			color: #fff;
+			text-align: center;
+			font-size: 40px;
+			line-height: 0.6em;
+		}
+
+			.soundboard .carousel li div.bitmap {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				margin: 0 auto;
+				width: 150px;
+				height: 165px;
+				overflow: hidden;
+				background-image: url(images/sb_characters_edit.png);
+				background-repeat: no-repeat;
+				background-size: 450px;
+				-webkit-transform: translateZ(0);
+				transform: translateZ(0);
+			}
+
+			.soundboard .finn 		div.bitmap {background-position: -150px bottom;}
+			.soundboard .jake 		div.bitmap {background-position: -300px top;}
+			.soundboard .iceking 	div.bitmap {background-position: 0 bottom;}
+			.soundboard .lsp 		div.bitmap {background-position: -150px top;}
+			.soundboard .bubblegum	div.bitmap {background-position: 0 top;}
+			.soundboard .marceline  div.bitmap {background-position: 0 top;}
+			*/
+
+	.soundboard span.prev, .soundboard span.next {
+		position: absolute;
+		left: 2%;
+		top: 42%;
+		width: 40px;
+		height: 40px;
+		border-radius: 5px;
+		background: url(images/sb_arrows_edit.png) left top no-repeat;
+		background-size: 80px;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+		z-index: 2;
+	}
+
+		.soundboard span.next {
+			left: auto;
+			right: 2%;
+			background-position: right top;
+		}
+
+			.soundboard span.prev:active {
+				background-position: left bottom;
+			}
+
+			.soundboard span.next:active {
+				background-position: right bottom;
+			}
+
+	.soundboard .menu {
+		font-size: 18px;
+	}
+
+		.soundboard .menu > ul li:before {
+			content: "";
+		}
+
+	.soundboard .characters {
+
+	}
+
+		.soundboard .characters > ul {
+			position: absolute;
+			left: 0;
+			top: auto;
+			bottom: 0;
+			padding-bottom: 0.5em;
+			width: 100%;
+			height: auto;
+			z-index: 2;
+		}
+
+			.soundboard .characters > ul li {
+				text-align: center;
+				padding-left: 0;
+			}
+
+	.soundboard .sounds {
+	}
+
+		.soundboard .sounds ul {
+			padding-top: 0.45em;
+		}
+
+			.soundboard .sounds ul li {
+				padding-left: 1.3em;
+			}
+
+		.soundboard .sounds p {
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+			padding-top: 0.45em;
+			padding-left: 1.3em;
+			font-size: 18px;
+			line-height: 1.24em;
+			display: none;
+		}
+
+		.soundboard .sounds.loading ul {
+			display: none;
+		}
+
+		.soundboard .sounds.loading p {
+			display: block;
+		}
+
+		.soundboard .sounds div.scrollbar {
+			position: absolute;
+			right: -0.25em;
+			top: 0;
+			width: 2em;
+			height: 100%;
+			background: #1d3934;
+			-webkit-box-sizing: border-box;
+			box-sizing: border-box;
+			box-sizing: border-box;
+			padding: 0.4em 0 0.29em 0.25em;
+			-webkit-transform: translateZ(0);
+			transform: translateZ(0);
+		}
+
+			.soundboard .sounds.loading div.scrollbar {
+				display: none;
+			}
+
+			.soundboard .sounds div.scrollbar span.handle {
+				display: block;
+				position: relative;
+				left: 0;
+				top: 0%;
+				width: 1em;
+				height: 45%;
+				background: #17f588;
+			}

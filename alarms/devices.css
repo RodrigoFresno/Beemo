@@ -1,0 +1,248 @@
+/** **********************************************************
+ *
+ *	Alarms
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+	.fullscreen.activeAlarm .menu > ul {
+		height: 5%;
+	}
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.alarms .gamecontainer {
+		width: 624px;
+	}
+
+	.alarms .menu {
+		font-size: 36px;
+	}
+
+		.alarms .menu h3,
+		.alarms .menu h4 {
+			font-size: 70px;
+		}
+
+		.alarms li.has_opts span.prev_opt,
+		.alarms li.has_opts span.next_opt {
+			top: 2px;
+			width: 40px;
+			height: 40px;
+			border-radius: 10px;
+			background-size: 80px;
+		}
+
+	.alarms .list {
+		background-size: 270px;
+	}
+
+		.alarms .list > p {
+			font-size: 36px;
+		}
+
+		.alarms .list li span,
+		.alarms .alarm_review li span.enabled {
+			padding-left: 70px;
+		}
+
+			.alarms .list li span.enabled,
+			.alarms .alarm_review li span.enabled {
+				background-size: 50px;
+			}
+
+	.alarms .class_time 		{background-size: 370px;}
+	.alarms .lunch_time 		{background-size: 400px;}
+	.alarms .practice_time 		{background-size: 410px;}
+	.alarms .snack_time 		{background-size: 390px;}
+	.alarms .lesson_time		{background-size: 410px;}
+	.alarms .wake_time			{background-size: 510px;}
+	.alarms .bus_time			{background-size: 290px;}
+	.alarms .adventure_time		{background-size: 390px;}
+	.alarms .custom_time		{background-size: 300px;}
+
+	.alarms .bmo 		{background-size: 300px;}
+	.alarms .finn 		{background-size: 300px;}
+	.alarms .jake 		{background-size: 300px;}
+	.alarms .iceking 	{background-size: 300px;}
+	.alarms .lsp 		{background-size: 300px;}
+    .alarms .bubblegum	{background-size: 300px;}
+
+	.alarms span.prev, .alarms span.next {
+		width: 80px;
+		height: 80px;
+		border-radius: 10px;
+		background-size: 160px;
+	}
+
+	.alarms .alarm_name input {
+		font-size: 36px;
+		border-bottom-width: 6px
+	}
+
+
+
+
+
+
+	.activeAlarm .menu {
+		font-size: 36px;
+	}
+
+		.activeAlarm .menu > ul > li span {
+			border-bottom-width: 6px;
+		}
+
+	.activeAlarm p.alarm_info {
+		font-size: 56px;
+	}
+
+	.fullscreen.activeAlarm .menu > ul {
+		height: 6.5%;
+	}
+
+
+		/* Alarm Flavors */
+		.activeAlarm .menu.class_time {
+		}
+
+			.activeAlarm .menu.class_time div.alarm_img_extra {
+				background-size: 370px;
+			}
+
+		.activeAlarm .menu.lunch_time {
+			background-size: 510px;
+		}
+
+			.fullscreen.activeAlarm .menu.lunch_time {
+				background-size: 768px;
+			}
+
+		.activeAlarm .menu.practice_time {
+			background-size: 2px;
+		}
+
+			.activeAlarm .menu.practice_time div.alarm_img_extra {
+				background-size: 410px;
+			}
+
+				.fullscreen.activeAlarm .menu.practice_time {
+				}
+
+		.activeAlarm .menu.snack_time {
+		}
+
+			.activeAlarm .menu.snack_time div.alarm_img_extra {
+				background-size: 510px;
+			}
+
+		.activeAlarm .menu.lesson_time {
+			background-size: 630px;
+		}
+
+			.fullscreen.activeAlarm .menu.lesson_time {
+			}
+
+				.fullscreen.activeAlarm .menu.lesson_time div.alarm_img_extra {
+					background-size: 768px;
+				}
+
+		.activeAlarm .menu.wake_time {
+			background-size: 630px;
+		}
+
+			.fullscreen.activeAlarm .menu.wake_time {
+				background-size: 768px;
+			}
+
+		.activeAlarm .menu.bus_time {
+			background-size: 2px;
+		}
+
+			.activeAlarm .menu.bus_time div.alarm_img_extra {
+				background-size: 290px;
+			}
+
+				.fullscreen.activeAlarm .menu.bus_time {
+				}
+
+		.activeAlarm .menu.adventure_time {
+			background-size: 630px;
+		}
+
+			.fullscreen.activeAlarm .menu.adventure_time {
+				background-size: 768px;
+			}
+
+		.activeAlarm .menu.bmo {
+		}
+
+			.activeAlarm .menu.bmo div.alarm_img_extra {
+				background-size: 300px;
+			}
+
+		.activeAlarm .menu.finn {
+		}
+
+			.activeAlarm .menu.finn div.alarm_img_extra {
+				background-size: 300px;
+			}
+
+		.activeAlarm .menu.jake {
+		}
+
+			.activeAlarm .menu.jake div.alarm_img_extra {
+				background-size: 300px;
+			}
+
+		.activeAlarm .menu.iceking {
+		}
+
+			.activeAlarm .menu.iceking div.alarm_img_extra {
+				background-size: 300px;
+			}
+
+		.activeAlarm .menu.lsp {
+		}
+
+			.activeAlarm .menu.lsp div.alarm_img_extra {
+				background-size: 300px;
+			}
+
+				.fullscreen.activeAlarm .menu.lsp div.alarm_img_extra {
+				}
+
+		.activeAlarm .menu.bubblegum {
+		}
+
+			.activeAlarm .menu.bubblegum div.alarm_img_extra {
+				background-size: 300px;
+			}
+
+				.fullscreen.activeAlarm .menu.bubblegum div.alarm_img_extra {
+				}
+
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

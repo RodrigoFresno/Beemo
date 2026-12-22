@@ -1,0 +1,418 @@
+/* Beemo web layer — loaded AFTER all original CSS.
+   Design window: 320x568 (the original 4" iPhone crop of the 384x568
+   container, container shifted left:-32px). The crop is scaled by JS
+   (shim.js) to fill the phone width without distorting the body;
+   leftover height is the same teal as the body (#66bdb0, sampled from
+   faceplate_detached.png, whose margins are transparent), so the body
+   reads as one continuous piece with no bars. */
+
+:root {
+	--sat: env(safe-area-inset-top, 0px);
+	--sab: env(safe-area-inset-bottom, 0px);
+	--sal: env(safe-area-inset-left, 0px);
+	--sar: env(safe-area-inset-right, 0px);
+	--beemo-scale: 1;
+}
+
+/* v4 CRITICAL: the original app was authored in content-box — every
+   .btn declares width/height = the drawn sprite and padding = extra
+   touch area around it, with .btn{overflow:hidden} and the sprite on
+   the inner span. A global *{box-sizing:border-box} reset (present in
+   the Muse Space shell, absent here) shrinks each span by exactly
+   its padding and clips the sprite to its top-left corner: D-pad
+   118x113 -> 86x81 visible, triangle 58x56 -> 30x28, red 60x66 ->
+   34x38, green 37x42 -> 10x14, menu 21x21 -> 0x0 (invisible). That
+   is the "menos botão" / cut-buttons bug Rodrigo photographed.
+   Restore content-box for the whole app subtree. The few elements
+   the original explicitly wants border-box (scrollbars, carousel
+   items) use higher-specificity selectors and keep it. Shim UI
+   lives outside .crop and is unaffected. */
+.crop, .crop *, .crop *::before, .crop *::after {
+	box-sizing: content-box;
+}
+
+html, body {
+	background: #66bdb0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+	position: fixed;
+	inset: 0;
+	touch-action: none;
+	-webkit-text-size-adjust: 100%;
+}
+
+#beemo-wrap {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 100%;
+	/* height is set in px by shim.js (extended to the physical screen
+	   height in standalone portrait, where innerHeight can be short) */
+	height: 100%;
+	overflow: hidden;
+	background: #66bdb0;
+}
+
+/* Camera / Wallpaper are fullscreen dark screens: leftover bands match. */
+#beemo-wrap[data-fullscreen="1"] {
+	background: #1d3934;
+}
+
+.crop {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 320px;
+	height: 568px;
+	overflow: hidden;
+	background: #66bdb0;
+	transform-origin: 0 0;
+	/* transform: translate(tx, ty) scale(s) — set by shim.js */
+}
+
+.container {
+	left: -32px;
+	top: 0;
+	width: 384px;
+	height: 568px;
+	background: #66bdb0;
+}
+
+/* Fullscreen screens: keep their buttons below the clock / above the
+   home indicator even when the scaled window touches the edges.
+   Values are divided by the scale because they live inside the
+   scaled crop. */
+.camera ul.btns.top_btns {
+	top: calc(10px + var(--sat) / var(--beemo-scale));
+}
+.camera ul.btns.bottom_btns {
+	bottom: calc(10px + var(--sab) / var(--beemo-scale));
+}
+
+/* Alarm honesty note (injected by alarms-view.js) */
+.alarms .web-note {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 2px;
+	padding: 0 14px;
+	font-family: "Drid Herder Solid", sans-serif;
+	font-size: 11px;
+	line-height: 1.25;
+	text-align: center;
+	color: #9fd8c9;
+	pointer-events: none;
+	z-index: 5;
+}
+
+/* Ringtones download note */
+.ringtones .store_confirm .web-note {
+	font-family: "Drid Herder Solid", sans-serif;
+	font-size: 13px;
+	line-height: 1.3;
+	text-align: center;
+	color: #9fd8c9;
+	padding: 0 18px;
+	margin-top: 6px;
+	text-transform: none;
+}
+
+/* ---- Shim UI (dialogs, toast, live camera) — outside the scaled crop ---- */
+.beemo-shim-ui {
+	position: absolute;
+	inset: 0;
+	z-index: 2000;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	background: rgba(10, 26, 22, 0.72);
+	padding: calc(16px + var(--sat)) 18px calc(16px + var(--sab));
+	box-sizing: border-box;
+	font-family: "Drid Herder Solid", -apple-system, sans-serif;
+}
+.beemo-shim-ui.open { display: flex; }
+
+.beemo-shim-card {
+	background: #1d3934;
+	color: #d2fde4;
+	border: 3px solid #17f588;
+	border-radius: 14px;
+	max-width: 340px;
+	width: 100%;
+	padding: 18px 16px 14px;
+	text-align: center;
+	box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+}
+.beemo-shim-card h3 {
+	color: #17f588;
+	font-size: 20px;
+	font-weight: normal;
+	text-transform: uppercase;
+	margin-bottom: 8px;
+}
+.beemo-shim-card p {
+	font-size: 15px;
+	line-height: 1.35;
+	margin-bottom: 14px;
+	white-space: pre-line;
+}
+.beemo-shim-btns {
+	display: flex;
+	gap: 10px;
+	justify-content: center;
+	flex-wrap: wrap;
+}
+.beemo-shim-btns button {
+	font-family: inherit;
+	font-size: 16px;
+	text-transform: uppercase;
+	background: #17f588;
+	color: #1d3934;
+	border: 0;
+	border-radius: 8px;
+	padding: 10px 18px;
+	min-height: 44px;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+.beemo-shim-btns button.secondary {
+	background: transparent;
+	color: #17f588;
+	border: 2px solid #17f588;
+}
+
+#beemo-toast {
+	position: absolute;
+	left: 50%;
+	bottom: calc(18px + var(--sab));
+	transform: translateX(-50%);
+	z-index: 2100;
+	background: rgba(29, 57, 52, 0.95);
+	color: #d2fde4;
+	border: 2px solid #17f588;
+	border-radius: 10px;
+	font-family: "Drid Herder Solid", -apple-system, sans-serif;
+	font-size: 14px;
+	line-height: 1.3;
+	text-align: center;
+	padding: 10px 14px;
+	max-width: min(92vw, 360px);
+	display: none;
+	pointer-events: none;
+}
+#beemo-toast.open { display: block; }
+
+#beemo-livecam {
+	position: absolute;
+	inset: 0;
+	z-index: 1900;
+	display: none;
+	background: #000;
+}
+#beemo-livecam.open { display: block; }
+#beemo-livecam video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+#beemo-livecam .livecam-btns {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: calc(20px + var(--sab));
+	display: flex;
+	gap: 14px;
+	justify-content: center;
+	align-items: center;
+}
+#beemo-livecam button {
+	font-family: "Drid Herder Solid", -apple-system, sans-serif;
+	font-size: 16px;
+	text-transform: uppercase;
+	border-radius: 999px;
+	border: 2px solid #17f588;
+	background: rgba(29, 57, 52, 0.9);
+	color: #17f588;
+	padding: 12px 20px;
+	min-height: 48px;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+#beemo-livecam button.snap {
+	background: #17f588;
+	color: #1d3934;
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	font-size: 13px;
+	padding: 0;
+}
+
+/* ---- v2/v3: everything unlocked, no purchase screen ---- */
+/* Discreet version marker so a screenshot proves which build is running. */
+#beemo-version {
+	position: absolute;
+	right: calc(8px + var(--sar));
+	bottom: calc(6px + var(--sab));
+	z-index: 1500;
+	font-family: "Drid Herder Solid", -apple-system, sans-serif;
+	font-size: 11px;
+	line-height: 1;
+	color: rgba(29, 57, 52, 0.55);
+	pointer-events: none;
+	white-space: nowrap;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* Belt and braces: even if old markup/CSS comes back in a sync, the
+   purchase screen can never render and no menu item can look locked. */
+.upgradeView, .comingSoon {
+	display: none !important;
+}
+.menu > ul li.locked {
+	color: inherit;
+	padding-right: 0;
+}
+.menu > ul li.locked.active,
+#mainmenu.menu > ul li.locked.active {
+	background-image: none;
+}
+
+/* ---- v3: buttons / touch ----
+   Hit areas below grow by padding (faceplate + music panel) or by
+   ::after (small module buttons) WITHOUT moving any drawn sprite:
+   left/top shift by exactly the padding added, so the span/art
+   stays pixel-identical and only the invisible touch box grows
+   into the gaps between buttons. Boxes were checked pairwise:
+   overlaps only occur where neither button is drawn (transparent
+   sprite corners / gaps), and DOM order resolves those.
+   Design coords are container coords (384x568, crop shows
+   x 32..352); scale on a 390pt phone is x1.21875. */
+
+/* Faceplate: drawn -> hit box (was -> now)
+   menu     21x21 -> 41x41 -> 53x51   (x278-331, y309-360)
+   arrows  118x113 -> 138x133 -> 150x145 (x59-209, y344-489;
+            direction resolved geometrically in controls.js,
+            centre of the cross included, far corners dead)
+   triangle 58x56 -> 74x72 -> 86x84   (x208-294, y355-439)
+   red      60x66 -> 75x81 -> 86x94   (x221-307, y437-531)
+   green    37x42 -> 52x57 -> 64x70   (x288-352, y399-469;
+            right edge exactly at the crop edge, nothing cut) */
+.controls .btn.btnmainmenu {
+	left: 278px;
+	top: -1px;
+	padding: 16px 16px 14px 16px;
+}
+.controls .btn.btnarrows {
+	left: 59px;
+	top: 34px;
+	padding: 16px;
+}
+.controls .btn.btntriangle {
+	left: 208px;
+	top: 45px;
+	padding: 14px;
+}
+.controls .btn.btnred {
+	left: 221px;
+	top: 127px;
+	padding: 12px 10px 16px 16px;
+}
+.controls .btn.btngreen {
+	left: 288px;
+	top: 89px;
+	padding: 16px 17px 12px 10px;
+}
+
+/* Music panel: drawn 40x40 circles -> 52x52 hit boxes
+   (wires 35x49 -> 47x49, sound banks 32x58 -> 32x70,
+   rhythm banks 36x30 -> 36x46; bank spacing is tighter than
+   the buttons, so banks only grow vertically). */
+.music .btn.mbtnmainmenu { left: 281px; top: -10px; padding: 6px; }
+.music .btn.mbtnup       { left: 106px; top: 26px;  padding: 6px; }
+.music .btn.mbtndown     { left: 106px; top: 92px;  padding: 6px; }
+.music .btn.mbtnleft     { left: 73px;  top: 59px;  padding: 6px; }
+.music .btn.mbtnright    { left: 140px; top: 59px;  padding: 6px; }
+.music .btn.mbtntriangle { left: 239px; top: 42px;  padding: 6px; }
+.music .btn.mbtnred      { left: 249px; top: 115px; padding: 6px; }
+.music .btn.mbtngreen    { left: 294px; top: 72px;  padding: 6px; }
+.music .btn.mwires       { left: 189px; padding: 0 6px; }
+.music .btn.msbanks      { top: 142px; padding: 6px 0; }
+.music .btn.mrbanks      { top: 167px; padding: 8px 0; }
+
+/* Small module buttons: invisible ::after hit expansion,
+   layout and art untouched. */
+.alarms li.has_opts span.prev_opt::after,
+.alarms li.has_opts span.next_opt::after {
+	content: "";
+	position: absolute;
+	inset: -9px -14px; /* 20x20 drawn -> 48x38 touch */
+}
+.soundboard span.prev::after,
+.soundboard span.next::after,
+.alarms span.prev::after,
+.alarms span.next::after {
+	content: "";
+	position: absolute;
+	inset: -9px; /* 40x40 drawn -> 58x58 touch */
+}
+.camera .overlay .close::after {
+	content: "";
+	position: absolute;
+	inset: -9px; /* 32x33 drawn -> 50x51 touch */
+}
+.camera .overlay .back::after {
+	content: "";
+	position: absolute;
+	inset: -9px -6px; /* 90x24 drawn -> 102x42 touch */
+}
+.football .play_again span.yes,
+.football .play_again span.no,
+.kompy .play_again span.yes,
+.kompy .play_again span.no {
+	position: relative;
+}
+.football .play_again span.yes::after,
+.football .play_again span.no::after,
+.kompy .play_again span.yes::after,
+.kompy .play_again span.no::after {
+	content: "";
+	position: absolute;
+	inset: -12px -16px; /* single letter -> ~60px wide touch */
+}
+.camera .sticker_picker ul.indicator li a {
+	position: relative;
+}
+.camera .sticker_picker ul.indicator li a::after {
+	content: "";
+	position: absolute;
+	inset: -11px; /* ~8px dot -> ~30px touch */
+}
+
+/* Pressed feedback where the original had none (faceplate/music
+   already swap sprites on .down; camera/soundboard/alarms arrows
+   already have :active art). */
+.camera .overlay .close:active,
+.camera .overlay .back:active,
+.camera ul.sticker_groups li:active {
+	opacity: 0.6;
+}
+.football .play_again span.yes:active,
+.football .play_again span.no:active,
+.kompy .play_again span.yes:active,
+.kompy .play_again span.no:active {
+	color: #fce330;
+}
+
+/* No browser gesture may steal a press mid-button. */
+.controls, .music, .bmoscreen, .camera {
+	touch-action: none;
+}
+.alarms .alarm_name input {
+	touch-action: auto;
+}

@@ -1,0 +1,87 @@
+/** **********************************************************
+ *
+ *	Football
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.football .gamecontainer {
+		background-size: 10px;
+		font-size: 79px;
+	}
+
+		.football .topbar {
+			height: 30px;
+		}
+
+		.football .bottombar {
+			height: 100px;
+		}
+
+		.football .confetti {
+			background-size: 1240px;
+		}
+
+		.football .gamecontainer.win {
+			background-size: 480px;
+		}
+
+		.football .gamecontainer.lose {
+			background-size: 480px;
+		}
+
+		.football .title {
+			background-size: 418px;
+		}
+
+		.football .instructions {
+			background-size: 418px;
+		}
+
+			.football .instructions p {
+				padding-top: 280px;
+			}
+
+		.football .start {
+			background-size: 620px;
+		}
+
+			.football .start .inst_start span {
+				border-bottom-width: 8px;
+			}
+
+	.football .scores,
+	.football .play_again {
+		line-height: 100px;
+	}
+
+	.football .resume span {
+		border-bottom-width: 8px;
+	}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

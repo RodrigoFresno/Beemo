@@ -1,0 +1,514 @@
+/** **********************************************************
+ *
+ *	Alarms
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+.alarms .gamecontainer {
+	/* This is more accurate in terms of the screen's width... otherwise as you keep sliding by N*100% the submenus slowly drift */
+	width: 312px;
+}
+
+	.alarms .menu {
+		font-size: 18px;
+	}
+
+		.alarms .menu > ul {
+			padding-top: 0.45em;
+		}
+
+			.alarms .menu > ul > li {
+				padding-left: 1.3em;
+			}
+
+				.alarms .menu > ul > li:before {
+					content: "";
+				}
+
+		.alarms .menu h3,
+		.alarms .menu h4 {
+			color: #fff;
+			font-size: 35px;
+			text-align: center;
+			font-weight: normal;
+			padding-top: 0.5em;
+		}
+
+		.alarms .menu h4 {
+			padding-top: 0;
+		}
+
+		.alarms .menu > ul > li.has_opts,
+		.alarms .menu > ul > li.centerli {
+			text-align: center;
+			padding-left: 0;
+		}
+
+			.alarms li.has_opts span.prev_opt,
+			.alarms li.has_opts span.next_opt {
+				position: absolute;
+				top: 1px;
+				width: 20px;
+				height: 20px;
+				visibility: hidden;
+				border-radius: 4px;
+				background-image: url(images/arrows_tiny_edit.png);
+				background-repeat: no-repeat;
+				background-size: 40px;
+			}
+
+				.alarms li.has_opts.active span.prev_opt {
+					left: 1em;
+					background-position: left top;
+					visibility: visible;
+				}
+
+					.alarms li.has_opts.active span.prev_opt:active,
+					.alarms li.has_opts.active span.prev_opt.active {
+						background-position: left bottom;
+					}
+
+				.alarms li.has_opts.active span.next_opt {
+					left: auto;
+					right: 1em;
+					background-position: right top;
+					visibility: visible;
+				}
+
+					.alarms li.has_opts.active span.next_opt:active,
+					.alarms li.has_opts.active span.next_opt.active {
+						background-position: right bottom;
+					}
+
+		.alarms li.after_opts {
+			margin-top: 2.48em;
+		}
+
+	.alarms .list {
+		background-position: center center;
+		background-repeat: no-repeat;
+		background-image: url(images/icons/alarm_icon_beemo.png);
+		background-size: 135px;
+	}
+
+		.alarms .list li {
+			background: rgba(29, 57, 52, 0.8);
+		}
+
+			.alarms .list li span {
+				float: left;
+				width: 6.3ex;
+				font-family: "Wendy";
+				height: 100%;
+				padding-left: 35px;
+				margin-left: -0.5em;
+			}
+
+				.alarms .list li span.enabled,
+				.alarms .alarm_review li span.enabled {
+					background: url(images/checkmark.png) left center no-repeat;
+					background-size: 25px;
+				}
+
+					.alarms .alarm_review li span.enabled {
+						padding-left: 35px;
+					}
+
+		.alarms .list > p {
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+			padding-top: 0.45em;
+			padding-left: 1.3em;
+			font-size: 18px;
+			line-height: 1.24em;
+			display: none;
+		}
+
+			.alarms .list.loading > ul {
+				display: none;
+			}
+
+			.alarms .list.loading > p {
+				display: block;
+			}
+
+		.alarms .list div.scrollbar {
+			position: absolute;
+			right: -0.25em;
+			top: 0;
+			width: 2em;
+			height: 100%;
+			background: #1d3934;
+			-webkit-box-sizing: border-box;
+			box-sizing: border-box;
+			box-sizing: border-box;
+			padding: 0.4em 0 0.29em 0.25em;
+			display: none;
+			-webkit-transform: translateZ(0);
+			transform: translateZ(0);
+		}
+
+			.alarms .list div.scrollbar span.handle {
+				display: block;
+				position: relative;
+				left: 0;
+				top: 0%;
+				width: 1em;
+				height: 45%;
+				background: #17f588;
+			}
+
+	.alarms .carousel {
+		height: 74%;
+	}
+
+		.alarms .carousel li {
+			-webkit-box-sizing: border-box;
+			box-sizing: border-box;
+			box-sizing: border-box;
+			padding: 0;
+			background-position: center center;
+			background-repeat: no-repeat;
+		}
+
+			.alarms .class_time 		{background-size: 185px; background-image: url(images/icons/alarm_icon_classtime.png);}
+			.alarms .lunch_time 		{background-size: 200px; background-image: url(images/icons/alarm_icon_lunchtime.png);}
+			.alarms .practice_time 		{background-size: 205px; background-image: url(images/icons/alarm_icon_practice.png);}
+			.alarms .snack_time 		{background-size: 195px; background-image: url(images/icons/alarm_icon_snacktime.png);}
+			.alarms .lesson_time		{background-size: 205px; background-image: url(images/icons/alarm_icon_lessontime.png);}
+			.alarms .wake_time			{background-size: 255px; background-image: url(images/icons/alarm_icon_wakeup.png);}
+			.alarms .bus_time			{background-size: 145px; background-image: url(images/icons/alarm_icon_bus.png);}
+			.alarms .adventure_time		{background-size: 195px; background-image: url(images/icons/alarm_icon_adventuretime.png);}
+			.alarms .custom_time		{background-size: 150px; background-image: url(images/icons/alarm_icon_finn.png);}
+
+			.alarms .bmo 		{background-size: 150px; background-image: url(../soundboard/images/sb_bmo.png);}
+			.alarms .finn 		{background-size: 150px; background-image: url(../soundboard/images/sb_finn.png);}
+			.alarms .jake 		{background-size: 150px; background-image: url(../soundboard/images/sb_jake.png);}
+			.alarms .iceking 	{background-size: 150px; background-image: url(../soundboard/images/sb_iceking.png);}
+			.alarms .lsp 		{background-size: 150px; background-image: url(../soundboard/images/sb_lsp.png);}
+			.alarms .bubblegum	{background-size: 150px; background-image: url(../soundboard/images/sb_bubblegum.png);}
+
+	.alarms span.prev, .alarms span.next {
+		position: absolute;
+		left: 2%;
+		top: 38%;
+		width: 40px;
+		height: 40px;
+		border-radius: 5px;
+		background: url(images/alarms_arrows_edit.png) left top no-repeat;
+		background-size: 80px;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+		z-index: 2;
+	}
+
+		.alarms span.next {
+			left: auto;
+			right: 2%;
+			background-position: right top;
+		}
+
+			.alarms span.prev:active {
+				background-position: left bottom;
+			}
+
+			.alarms span.next:active {
+				background-position: right bottom;
+			}
+
+
+	.alarms .alarm_name p.input {
+		padding-top: 3em;
+		text-align: center;
+	}
+
+		.alarms .alarm_name input {
+			display: inline-block;
+			border-radius: 0;
+			border: none;
+			border-bottom: 3px dotted #fff;
+			background: none;
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+			font-size: 18px;
+			line-height: 1.5em;
+			color: #17f588;
+			text-align: left;
+			-webkit-user-select: text;
+			user-select: text;
+			text-transform: uppercase;
+			-webkit-appearance: none;
+			appearance: none;
+		}
+
+	.alarms .alarm_type > ul,
+	.alarms .alarm_name > ul,
+	.alarms .alarm_settings > ul,
+	.alarms .alarm_review > ul,
+	.alarms .alarm_confirm_delete > ul,
+	.alarms .alarm_edit > ul,
+	.activeAlarm .menu > ul  {
+		position: absolute;
+		left: 0;
+		top: auto;
+		bottom: 0;
+		padding-bottom: 0.5em;
+		width: 100%;
+		height: auto;
+		z-index: 2;
+	}
+
+	.alarms .alarm_type {
+
+	}
+
+		.alarms .alarm_type > ul > li {
+			/*text-align: center;*/
+			/*padding-left: 0;*/
+		}
+
+
+
+
+
+
+
+
+
+
+/**
+ * Active Alarm pop up stuff
+ */
+
+.activeAlarm .menu {
+	font-size: 18px;
+}
+
+	.activeAlarm .menu > ul {
+		padding-top: 0.45em;
+		background: #1d3934;
+	}
+
+		.activeAlarm .menu > ul > li {
+			padding-left: 0;
+			text-align: center;
+		}
+
+			.activeAlarm .menu > ul > li:before {
+				content: "";
+			}
+
+			.activeAlarm .menu > ul > li span {
+				display: inline-block;
+				color: #17f588;
+				border-bottom: 3px solid #17f588;
+			}
+
+.activeAlarm div.alarm_img_extra {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 75%;
+}
+
+.activeAlarm p.alarm_info {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 2.75em;
+	text-align: center;
+	font-family: "Wendy";
+	text-transform: uppercase;
+	-webkit-font-smoothing: none;
+	font-size: 28px;
+	color: #1d3934;
+}
+
+	.fullscreen.activeAlarm p.alarm_info {
+		bottom: 40%;
+		height: auto;
+	}
+
+
+	/* Alarm Flavors */
+	.activeAlarm .menu.class_time {
+		background: #42dff5;
+	}
+
+		.activeAlarm .menu.class_time div.alarm_img_extra {
+			background: url(images/icons/alarm_popup_classtime.png) center center no-repeat;
+			background-size: 185px;
+		}
+
+	.activeAlarm .menu.lunch_time {
+		background: #fce109 url(images/icons/alarm_popup_lunchtime.png) left top no-repeat;
+		background-size: 255px;
+	}
+
+		.fullscreen.activeAlarm .menu.lunch_time {
+			background-image: url(images/icons/alarm_popup_lunchtime_fullscreen.png);
+			background-size: 384px;
+		}
+
+	.activeAlarm .menu.practice_time {
+		background: #39ca20 url(images/icons/bkg_practise.png) top center repeat-x;
+		background-size: 1px;
+	}
+
+		.activeAlarm .menu.practice_time div.alarm_img_extra {
+			background: url(images/icons/alarm_icon_practice.png) center center no-repeat;
+			background-size: 205px;
+		}
+
+			.fullscreen.activeAlarm .menu.practice_time {
+				background-image: url(images/icons/bkg_practise_fullscreen.png);
+			}
+
+	.activeAlarm .menu.snack_time {
+		background: #e6e7e8;
+	}
+
+		.activeAlarm .menu.snack_time div.alarm_img_extra {
+			background: url(images/icons/alarm_popup_snacktime.png) center center no-repeat;
+			background-size: 255px;
+		}
+
+	.activeAlarm .menu.lesson_time {
+		background: #d8801a url(images/icons/alarm_popup_lessontime.png) center top no-repeat;
+		background-size: 315px;
+	}
+
+		.fullscreen.activeAlarm .menu.lesson_time {
+			background: #dd831b;
+		}
+
+			.fullscreen.activeAlarm .menu.lesson_time div.alarm_img_extra {
+				background: url(images/icons/alarm_popup_lessontime_fullscreen.png) center center no-repeat;
+				background-size: 384px;
+			}
+
+	.activeAlarm .menu.wake_time {
+		background: #fce109 url(images/icons/alarm_popup_wakeup.png) top center no-repeat;
+		background-size: 315px;
+	}
+
+		.fullscreen.activeAlarm .menu.wake_time {
+			background-image: url(images/icons/alarm_popup_wakeup_fullscreen.png);
+			background-size: 384px;
+		}
+
+	.activeAlarm .menu.bus_time {
+		background: #a6a8ab url(images/icons/bkg_bus.png) top center repeat-x;
+		background-size: 1px;
+	}
+
+		.activeAlarm .menu.bus_time div.alarm_img_extra {
+			background: url(images/icons/alarm_icon_bus.png) center center no-repeat;
+			background-size: 145px;
+		}
+
+			.fullscreen.activeAlarm .menu.bus_time {
+				background-image: url(images/icons/bkg_bus_fullscreen_edit.png);
+			}
+
+	.activeAlarm .menu.adventure_time {
+		background: #42dff5 url(images/icons/alarm_popup_adventuretime.png) top center no-repeat;
+		background-size: 315px;
+	}
+
+		.fullscreen.activeAlarm .menu.adventure_time {
+			background-image: url(images/icons/alarm_popup_adventuretime_fullscreen_edit.png);
+			background-size: 384px;
+		}
+
+	.activeAlarm .menu.bmo {
+		background: #8debcd;
+	}
+
+		.activeAlarm .menu.bmo div.alarm_img_extra {
+			background: url(../soundboard/images/sb_bmo.png) center center no-repeat;
+			background-size: 150px;
+		}
+
+	.activeAlarm .menu.finn {
+		background: #42dff5;
+	}
+
+		.activeAlarm .menu.finn div.alarm_img_extra {
+			background: url(../soundboard/images/sb_finn.png) center center no-repeat;
+			background-size: 150px;
+		}
+
+	.activeAlarm .menu.jake {
+		background: #e6e7e8;
+	}
+
+		.activeAlarm .menu.jake div.alarm_img_extra {
+			background: url(../soundboard/images/sb_jake.png) center center no-repeat;
+			background-size: 150px;
+		}
+
+	.activeAlarm .menu.iceking {
+		background: #75cdff;
+	}
+
+		.activeAlarm .menu.iceking div.alarm_img_extra {
+			background: url(../soundboard/images/sb_iceking.png) center center no-repeat;
+			background-size: 150px;
+		}
+
+	.activeAlarm .menu.lsp {
+		background: #a445c4;
+	}
+
+		.activeAlarm .menu.lsp div.alarm_img_extra {
+			background: url(../soundboard/images/sb_lsp.png) center top no-repeat;
+			background-size: 150px;
+		}
+
+			.fullscreen.activeAlarm .menu.lsp div.alarm_img_extra {
+				background-position: center center;
+			}
+
+	.activeAlarm .menu.bubblegum {
+		background: #d2329a;
+	}
+
+		.activeAlarm .menu.bubblegum div.alarm_img_extra {
+			background: url(../soundboard/images/sb_bubblegum.png) center top no-repeat;
+			background-size: 150px;
+		}
+
+			.fullscreen.activeAlarm .menu.bubblegum div.alarm_img_extra {
+				background-position: center center;
+			}
+
+
+.screengame.activeAlarm .gamecontainer {
+	z-index: 998;
+	/*opacity: 0.75; /* TODO, testing */
+}
+
+.fullscreen.activeAlarm {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	display: none;
+	z-index: 998;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+	/*opacity: 0.75; /* TODO, testing */
+}
+
+	.fullscreen.activeAlarm .menu {
+	}
+
+		.fullscreen.activeAlarm .menu > ul {
+			height: 12.5%;
+		}

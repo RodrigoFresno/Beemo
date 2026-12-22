@@ -1,0 +1,380 @@
+/** **********************************************************
+ *
+ *	Main
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+	.container {
+		top: 0px;
+	}
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.container {
+		width: 768px;
+		height: 1136px;
+		left: 0;
+		top: -86px;
+	}
+
+	.bmoscreen {
+		left: 72px;
+		top: 102px;
+		width: 626px;
+		height: 516px;
+	}
+
+	.faceplate.detached,
+	.controls.detached {
+		-webkit-transform: translate3d(0, 1136px, 0);
+		transform: translate3d(0, 1136px, 0);
+	}
+
+	.bmos p {
+		font-size: 32px;
+	}
+
+	.faces .iris_dot {
+		width: 50px;
+		height: 50px;
+		border-radius: 50px;
+	}
+
+	.eye {
+		width: 60px;
+		height: 60px;
+	}
+
+		.eye.left {
+			left: 94px;
+			top: 180px;
+		}
+
+		.eye.right {
+			left: 474px;
+			top: 180px;
+		}
+
+		.eye.center {
+			left: 240px;
+			top: 180px;
+			width: 160px;
+		}
+
+	.controls {
+		top: 620px;
+		height: 516px;
+	}
+
+	.btn span {
+		background-size: 512px;
+	}
+
+	/* Note that these main control panel button positions and paddings are NOT exactly double that of iPhone values */
+
+	.btn.btnmainmenu {
+		left: 573px;
+		top: 15px;
+		width: 42px;
+		height: 42px;
+		padding: 15px;
+	}
+
+		.btn.btnmainmenu span {
+			background-position: -236px -782px;
+		}
+
+			.btn.btnmainmenu.down span {
+				background-position: -278px -782px;
+			}
+
+	.btn.btnarrows {
+		left: 131px;
+		top: 79px;
+		width: 236px;
+		height: 226px;
+		padding: 20px;
+	}
+
+		.btn.btnarrows span {
+			background-position: 0 -452px;
+		}
+
+			.btn.btnarrows.down.child_up span {
+				background-position: 0 0;
+			}
+
+			.btn.btnarrows.down.child_down span {
+				background-position: -236px 0;
+			}
+
+			.btn.btnarrows.down.child_left span {
+				background-position: 0 -226px;
+			}
+
+			.btn.btnarrows.down.child_right span {
+				background-position: -236px -226px;
+			}
+
+	.btn.btntriangle {
+		left: 426px;
+		top: 95px;
+		width: 116px;
+		height: 112px;
+		padding: 18px;
+	}
+
+		.btn.btntriangle span {
+			background-position: -236px -584px;
+		}
+
+			.btn.btntriangle.down span {
+				background-position: -352px -584px;
+			}
+
+	.btn.btnred {
+		left: 454px;
+		top: 268px;
+		width: 120px;
+		height: 132px;
+		padding: 10px 10px 20px 20px;
+	}
+
+		.btn.btnred span {
+			background-position: -236px -452px;
+		}
+
+			.btn.btnred.down span {
+				background-position: -356px -452px;
+			}
+
+	.btn.btngreen {
+		left: 586px;
+		top: 190px;
+		width: 74px;
+		height: 84px;
+		padding: 20px 20px 10px 10px;
+	}
+
+		.btn.btngreen span {
+			background-position: -236px -698px;
+		}
+
+			.btn.btngreen.down span {
+				background-position: -310px -698px;
+			}
+
+	.submenu h1 {
+		font-size: 96px;
+	}
+
+	.menu {
+		font-size: 48px;
+	}
+
+		.menu ul li.locked.active {
+			background-size: 30px 36px;
+		}
+
+		.menu ul li.big {
+			font-size: 60px;
+			line-height: 96px;
+		}
+
+		.menu ul li.small {
+			font-size: 32px;
+		}
+
+		.submenu.upgrade {
+			background-size: 476px 148px;
+		}
+
+			.submenu.upgrade p {
+				font-size: 32px;
+			}
+
+		.submenu.coming_soon {
+			background-size: 70px;
+		}
+			
+			.submenu.coming_soon > ul {
+				font-size: 32px;
+			}
+
+		#mainmenu div.scrollbar {
+		}
+
+		#mainmenu ul > li.legal {
+			font-size: 36px;
+		}
+
+	#help1 {
+		left: 168px;
+		top: 640px;
+		width: 600px;
+		height: 300px;
+	}
+
+	#help2 {
+		left: -2px;
+		top: 846px;
+		width: 596px;
+		height: 212px;
+	}
+
+	#help3 {
+		left: 50px;
+		top: 418px;
+		width: 718px;
+		height: 346px;
+	}
+
+	#help4 {
+		left: -12px;
+		top: 690px;
+		width: 582px;
+		height: 224px;
+	}
+
+	#help5 {
+		left: -6px;
+		top: 434px;
+		width: 636px;
+		height: 308px;
+	}
+
+
+	.gamecontainer {
+		width: 620px;
+		height: 510px;
+		font-size: 79px;
+	}
+
+		.football .bottombar {
+			height: 100px;
+		}
+
+
+	/**
+	 * TV Schedule
+	 */
+	.schedule .gamecontainer {
+		background-size: 390px;
+	}
+
+		.schedule .copy {
+		}
+
+			.schedule .copy h2,
+			.schedule .copy h3,
+			.schedule .copy h4,
+			.schedule .copy .showtimes p strong {
+				font-size: 36px;
+			}
+
+			.schedule .copy h3 {
+				padding-top: 190px;
+			}
+
+			.schedule .copy .showtimes p {
+				font-size: 30px;
+			}
+
+				.schedule .copy .showtimes p span {
+					font-size: 50px;
+				}
+
+	
+	/**
+	 * Coming Soon View/Dialog
+	 */
+	.comingSoon,
+	.upgradeView {
+		font-size: 20px;
+	}
+
+		.comingSoon .btn,
+		.upgradeView .btn {
+			height: 110px;
+			line-height: 115px;
+			border-radius: 10px;
+		}
+
+		.comingSoon .message,
+		.upgradeView .message {
+			background-size: 768px;
+		}
+
+			.upgradeView .message h4 {
+				text-shadow: 0 4px 0 #1d3934;
+			}
+
+			.upgradeView .product,
+			.upgradeView .status {
+				width: 600px;
+			}
+
+			.upgradeView .product .btn.no span {
+				border-bottom-width: 6px;
+			}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+	/*
+	.container {
+		width: 768px;
+		height: 1136px;
+		left: 0;
+		top: -86px; / * (1136-1024)/2 * /
+	}
+	*/
+
+	.faceplate {
+		background-image: url(images/faceplate_detached@2x~ipad.png);
+	}
+
+	.btn span {
+		background-image: url(images/all_buttons_unpacked@2x~ipad.png);
+	}
+
+	#help1 {
+		background-image: url(images/inst_dpad_btn@2x~ipad.png);
+	}
+
+	#help2 {
+		background-image: url(images/inst_red_btn@2x~ipad.png);
+	}
+
+	#help3 {
+		background-image: url(images/inst_menu_item@2x~ipad.png);
+	}
+
+	#help4 {
+		background-image: url(images/inst_triangle_btn@2x~ipad.png);
+	}
+
+	#help5 {
+		background-image: url(images/inst_main_menu@2x~ipad.png);
+	}
+
+}

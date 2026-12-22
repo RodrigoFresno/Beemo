@@ -1,0 +1,230 @@
+/** **********************************************************
+ *
+ *	Camera -- These styles are also required for Wallpaper
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+	.camera ul.btns.top_btns {
+		top: 10px;
+	}
+
+	.camera ul.btns.bottom_btns {
+		bottom: 10px;
+	}
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.camera {
+		font-size: 20px;
+	}
+
+		.camera .btn {
+			border-radius: 10px;
+		}
+
+		.camera ul.btns.top_btns {
+			top: 100px;
+		}
+
+			.camera ul.btns.top_btns .btn {
+				height: 80px;
+				line-height: 85px;
+			}
+
+		.camera ul.btns.bottom_btns {
+			bottom: 40px;
+		}
+
+			.camera ul.btns.bottom_btns .btn {
+				height: 110px;
+				line-height: 115px;
+				padding: 0 0.5em;
+			}
+
+		.camera .btn.quit {
+			width: 104px;
+			height: 80px;
+		}
+
+		.camera .btn.restart {
+			background-size: 80px;
+			padding-left: 70px;
+		}
+
+		.camera .btn.prev,
+		.camera .btn.next {
+			width: 110px;
+		}
+
+		.camera ul.btns.bottom_btns .btn.change_bg {
+			top: 8px;
+			line-height: 30px;
+			padding-top: 26px;
+			height: 84px;
+		}
+
+		.camera .btn.place {
+			top: 6px;
+		}
+
+		.camera .pick_menu {
+			background-position: 0 30px;
+		}
+
+			.camera .pick_menu ul {
+				width: 560px;
+				height: 740px;
+			}
+
+				.camera .pick_menu ul li {
+					margin-bottom: 20px;
+				}
+
+				.camera .pick_menu ul .btn {
+					height: 130px;
+					line-height: 135px;
+				}
+
+				.camera .pick_menu ul .quit {
+					width: 144px;
+					height: 146px;
+				}
+
+				.camera .pick_menu ul h2 {
+					height: 110px;
+					line-height: 115px;
+					margin-bottom: 40px;
+				}
+
+					.camera .pick_menu ul h2:before,
+					.camera .pick_menu ul h2:after {
+						width: 20px;
+						height: 20px;
+					}
+
+					.camera .pick_menu ul h2:before {
+						border-top-width: 10px;
+						border-right-width: 10px;
+					}
+
+					.camera .pick_menu ul h2:after {
+						border-left-width: 10px;
+						border-bottom-width: 10px;
+					}
+
+		.camera .backgrounds .carousel li {
+			background-size: 768px;
+		}
+
+		.camera .stickers .sticker .frame {
+			border-width: 2px;
+		}
+
+			.camera .stickers .sticker .frame:before,
+			.camera .stickers .sticker .frame:after {
+				width: 30px;
+				height: 30px;
+			}
+
+				.camera .stickers .sticker .frame:before {
+					right: -4px;
+					top: -4px;
+					border-right-width: 6px;
+					border-top-width: 6px;
+				}
+
+				.camera .stickers .sticker .frame:after {
+					left: -4px;
+					bottom: -4px;
+					border-left-width: 6px;
+					border-bottom-width: 6px;
+				}
+
+		.camera .overlay {
+			width: 624px;
+			height: 904px;
+		}
+
+			.camera .overlay .back {
+				left: 30px;
+				top: 72px;
+				width: 180px;
+				height: 48px;
+			}
+
+			.camera .overlay .close {
+				right: 30px;
+				top: 60px;
+				width: 64px;
+				height: 66px;
+			}
+
+		.camera .sticker_picker ul.indicator li {
+			border-width: 2px;
+		}
+
+		.camera ul.sticker_groups li {
+			background-size: 164px;
+		}
+
+		.camera .dialog {
+			width: 500px;
+			height: 300px;
+		}
+
+			.camera .dialog.leave {
+				padding-top: 120px;
+				background-size: 122px;
+			}
+
+			.camera .dialog.show_instructions {
+				height: 750px;
+			}
+
+			.camera .dialog ul.instructions {
+				width: 600px;
+				left: -50px;
+			}
+
+				.camera .dialog ul.instructions li span {
+					width: 256px;
+					height: 200px;
+					background-size: 512px;
+				}
+
+					.camera .dialog ul.instructions li.inst_rotate span {background-position: 0 -256px;}
+					.camera .dialog ul.instructions li.inst_flip span {background-position: right -256px;}
+
+			.camera .dialog .btn {
+				height: 110px;
+				line-height: 115px;
+			}
+
+				.camera .dialog .btn.cancel {
+					top: -4px;
+				}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

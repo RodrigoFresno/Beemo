@@ -1,0 +1,615 @@
+/** **********************************************************
+ *
+ *	Camera -- These styles are also required for Wallpaper
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+.camera {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	font-size: 10px;
+	display: none;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.camera .screens {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		left: 0;
+		top: 0;
+		background: #1d3934;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+	.camera .screen {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		left: 0;
+		top: 0;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+
+
+	/**
+	 * Buttons
+	 */
+	.camera .btn {
+		position: static;
+		left: 0;
+		top: 0;
+		display: inline-block;
+		padding: 0 0.5em;
+		margin: 0 0.125em;
+		text-align: center;
+		font-size: 150%;
+		color: #17f588;
+		background: #1d3934;
+		border-radius: 5px;
+		font-family: "Drid Herder Solid";
+		-webkit-font-smoothing: none;
+		text-transform: uppercase;
+	}
+
+		.camera .btn:active {
+			color: #1d3934;
+			background: #17f588;
+		}
+
+		.camera ul.btns {
+			position: absolute;
+			left: 0;
+			width: 100%;
+			text-align: center;
+			z-index: 2;
+			-webkit-transform: translateZ(0);
+			transform: translateZ(0);
+		}
+
+			.camera ul.btns.top_btns {
+				top: 50px;
+			}
+
+				.camera ul.btns.top_btns .btn {
+					height: 40px;
+					line-height: 45px;
+				}
+
+			.camera ul.btns.bottom_btns {
+				bottom: 50px;
+			}
+
+				.camera ul.btns.bottom_btns .btn {
+					height: 55px;
+					line-height: 60px;
+					padding: 0 0.35em;
+				}
+
+		.camera .btn.quit {
+			width: 52px;
+			height: 40px;
+			background: url(images/btn_returnbeemo_sm_edit.png) left top no-repeat;
+			background-size: 100%;
+			padding: 0;
+			border-radius: none;
+		}
+
+			.camera .btn.quit:active {
+				background-position: left bottom;
+			}
+
+		.camera .btn.restart {
+			background-image: url(images/btn_restart.png);
+			background-position: left top;
+			background-repeat: no-repeat;
+			background-size: 40px;
+			padding-left: 35px;
+		}
+
+			.camera .btn.restart:active {
+				background-position: left bottom;
+			}
+
+		.camera .btn.use_this {
+			padding: 0 1.5em !important;
+		}
+
+		.camera .btn.prev,
+		.camera .btn.next {
+			width: 55px;
+			padding: 0 !important;
+			background-position: left top;
+			background-repeat: no-repeat;
+			background-size: 100%;
+		}
+
+		.camera .btn.prev {
+			background-image: url(images/btn_prev.png);
+		}
+
+		.camera .btn.next {
+			background-image: url(images/btn_next.png);
+		}
+
+			.camera .btn.prev:active,
+			.camera .btn.next:active {
+				background-position: left bottom;
+			}
+
+		.camera ul.btns.bottom_btns .btn.change_bg {
+			position: relative;
+			top: 2px;
+			line-height: 15px;
+			padding-top: 13px;
+			height: 42px;
+			font-size: 150%;
+		}
+
+		.camera .btn.pick_stickers,
+		.camera .btn.place {
+			font-size: 250%;
+		}
+
+		.camera .btn.place {
+			position: relative;
+			top: 3px;
+		}
+
+		.camera .btn.disabled,
+		.camera .btn.disabled:active {
+			opacity: 0.4;
+			background: #1d3934;
+			color: #022;
+		}
+
+
+
+	/**
+	 * Screens
+	 */
+	.camera .pick_menu {
+		background: #000 url(images/intro_scrn_bkg.png) 0 0 no-repeat;
+		background-size: 100%;
+	}
+
+		.camera .pick_menu ul {
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 0;
+			bottom: 0;
+			margin: auto;
+			width: 280px;
+			height: 370px;
+		}
+
+			.camera .pick_menu ul li {
+				display: block;
+				padding: 0;
+				margin-bottom: 10px;
+			}
+
+			.camera .pick_menu ul .btn {
+				font-size: 150%;
+				height: 65px;
+				line-height: 70px;
+			}
+
+			.camera .pick_menu ul .quit {
+				display: inline-block;
+				width: 72px;
+				height: 73px;
+				background: url(images/btn_returnbeemo_lg.png) 0 0 no-repeat;
+				background-size: 100%;
+				border-radius: none;
+			}
+
+			.camera .pick_menu ul h2 {
+				font-family: "Drid Herder Solid";
+				-webkit-font-smoothing: none;
+				text-transform: uppercase;
+				color: #fff;
+				font-size: 200%;
+				text-align: center;
+				font-weight: normal;
+				height: 55px;
+				line-height: 60px;
+				margin-bottom: 20px;
+				position: relative;
+			}
+
+				.camera .pick_menu ul h2:before,
+				.camera .pick_menu ul h2:after {
+					display: block;
+					content: " ";
+					width: 10px;
+					height: 10px;
+					position: absolute;
+				}
+
+				.camera .pick_menu ul h2:before {
+					right: 0;
+					top: 0;
+					border-top: 5px solid #fff;
+					border-right: 5px solid #fff;
+				}
+
+				.camera .pick_menu ul h2:after {
+					left: 0;
+					bottom: 0;
+					border-left: 5px solid #fff;
+					border-bottom: 5px solid #fff;
+				}
+
+	.camera .backgrounds {
+		display: none;
+	}
+
+		.camera .backgrounds .carousel li {
+			background-position: center center;
+			background-repeat: no-repeat;
+			/* fit 768x1136 background in carousel */
+			background-size: 384px;
+		}
+
+	.camera .stickers {
+		display: none;
+	}
+
+		.camera .stickers .btns.placing {
+			display: none;
+		}
+
+		.camera .stickers .sticker {
+			position: absolute;
+			left: 0;
+			top: 0;
+			background: 0 0 no-repeat;
+			background-size: 100%;
+			/*-webkit-transform: scale(1, 1) translate3d(0, 0, 0);*/
+			-webkit-transform: translate3d(0, 0, 0);
+			transform: translate3d(0, 0, 0);
+		}
+
+			.camera .stickers .sticker .frame {
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 100%;
+				height: 100%;
+				border: 1px solid #bbb;
+				pointer-events: none;
+				opacity: 0.5;
+			}
+
+				.camera .stickers .sticker .frame:before,
+				.camera .stickers .sticker .frame:after {
+					display: block;
+					content: " ";
+					position: absolute;
+					width: 15px;
+					height: 15px;
+				}
+
+					.camera .stickers .sticker .frame:before {
+						right: -2px;
+						top: -2px;
+						border-right: 3px solid #bbb;
+						border-top: 3px solid #bbb;
+					}
+
+					.camera .stickers .sticker .frame:after {
+						left: -2px;
+						bottom: -2px;
+						border-left: 3px solid #bbb;
+						border-bottom: 3px solid #bbb;
+					}
+
+	.camera canvas {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		left: 0;
+		top: 0;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+
+
+	/**
+	 * Overlay
+	 */
+	.camera .overlay {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		margin: auto;
+		width: 312px;
+		height: 452px;
+		background: url(images/sticker_menu_bkg.png) 0 0 no-repeat;
+		background-size: 100%;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+		.camera .overlay p {
+			color: #000;
+		}
+
+		.camera .overlay .back {
+			position: absolute;
+			left: 15px;
+			top: 36px;
+			width: 90px;
+			height: 24px;
+			background: url(images/btn_back.png) 0 0 no-repeat;
+			background-size: 100%;
+			display: none;
+		}
+
+		.camera .overlay .close {
+			position: absolute;
+			right: 15px;
+			top: 30px;
+			width: 32px;
+			height: 33px;
+			background: url(images/btn_x_edit.png) 0 0 no-repeat;
+			background-size: 100%;
+		}
+
+	.camera .sticker_picker {
+		position: absolute;
+		left: 0;
+		top: 18%;
+		width: 100%;
+		height: 82%;
+		display: none;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+		.camera .sticker_picker .carousel {
+			left: 0;
+			right: 0;
+			margin: 0 auto;
+			top: 0;
+			width: 88%;
+			height: 92%;
+		}
+
+			.camera .sticker_picker .carousel li div {
+				float: left;
+				width: 46%;
+				height: 46%;
+				margin: 2%;
+				background-position: center center;
+				background-size: contain;
+				background-repeat: no-repeat;
+			}
+
+		.camera .sticker_picker ul.indicator {
+			position: absolute;
+			left: 0;
+			top: 93%;
+			width: 100%;
+			text-align: center;
+		}
+
+			.camera .sticker_picker ul.indicator li {
+				display: inline-block;
+				width: 1.6ex;
+				height: 1.6ex;
+				border: 1px solid #000;
+				border-radius: 1.6ex;
+				margin: 0 1.4ex;
+			}
+
+				.camera .sticker_picker ul.indicator li.current {
+					background: #000;
+				}
+
+				.camera .sticker_picker ul.indicator li a {
+					display: block;
+					height: 100%;
+				}
+
+	.camera ul.sticker_groups {
+		position: absolute;
+		left: 0;
+		right: 0;
+		margin: 0 auto;
+		top: 18%;
+		width: 88%;
+		height: 83%;
+	}
+
+		.camera ul.sticker_groups li {
+			position: relative;
+			float: left;
+			width: 33.3%;
+			height: 33.3%;
+			background: center top no-repeat;
+			background-size: 82px;
+		}
+
+			.camera ul.sticker_groups li p {
+				position: absolute;
+				left: 0;
+				top: 68%;
+				width: 100%;
+				text-align: center;
+				font-family: sans-serif;
+				font-size: 130%;
+			}
+
+			.camera ul.sticker_groups li.group_acc {background-image: url(images/btn_accessories.png);}
+			.camera ul.sticker_groups li.group_finn {background-image: url(images/btn_finn.png);}
+			.camera ul.sticker_groups li.group_jake {background-image: url(images/btn_jake.png);}
+			.camera ul.sticker_groups li.group_gum {background-image: url(images/btn_princessbubblegum.png);}
+			.camera ul.sticker_groups li.group_rain {background-image: url(images/btn_ladyrainicorn.png);}
+			.camera ul.sticker_groups li.group_lsp {background-image: url(images/btn_lumpyspaceprincess.png);}
+			.camera ul.sticker_groups li.group_mar {background-image: url(images/btn_marceline.png);}
+			.camera ul.sticker_groups li.group_ice {background-image: url(images/btn_iceking.png);}
+			.camera ul.sticker_groups li.group_group {background-image: url(images/btn_group.png);}
+
+
+
+	/**
+	 * Dialogs
+	 */
+	.camera .dialog {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		margin: auto;
+		width: 250px;
+		height: 150px;
+	}
+
+		.camera .dialog.leave {
+			padding-top: 60px;
+			background: url(images/icon_returnbeemo.png) center top no-repeat;
+			background-size: 61px;
+		}
+
+		.camera .dialog.show_instructions {
+			height: 375px;
+		}
+
+		.camera .dialog p.message,
+		.camera .dialog .instructions p,
+		.camera .dialog ul.instructions li {
+			font-family: "Drid Herder Solid";
+			-webkit-font-smoothing: none;
+			text-transform: uppercase;
+			color: #fff;
+			font-size: 200%;
+			line-height: 1.2em;
+			text-align: center;
+			padding-bottom: 1.2em;
+		}
+
+		.camera .dialog ul.instructions {
+			width: 300px;
+			position: relative;
+			left: -25px;
+			overflow: hidden; /* quick clear float */
+		}
+
+		.camera .dialog ul.instructions li {
+			width: 50%;
+			float: left;
+		}
+
+			.camera .dialog ul.instructions li span {
+				display: block;
+				width: 128px;
+				height: 100px;
+				margin: 0 auto;
+				background: url(images/instructions.png) 0 0 no-repeat;
+				background-size: 256px;
+			}
+
+				.camera .dialog ul.instructions li.inst_move span {background-position: 0 0;}
+				.camera .dialog ul.instructions li.inst_resize span {background-position: right 0;}
+				.camera .dialog ul.instructions li.inst_rotate span {background-position: 0 -128px;}
+				.camera .dialog ul.instructions li.inst_flip span {background-position: right -128px;}
+
+		.camera .dialog .btn {
+			display: block;
+			height: 55px;
+			line-height: 60px;
+			font-size: 200%;
+		}
+
+		.camera .dialog .btns {
+			display: none;
+		}
+
+			.camera .dialog .btns .btn {
+				display: inline-block;
+			}
+
+			.camera .dialog .btn.cancel {
+				font-size: 150%;
+				position: relative;
+				top: -2px;
+			}
+
+			.camera .dialog .btn.confirm {
+				padding: 0 0.75em;
+			}
+
+
+
+	/**
+	 * Transitions
+	 */
+	.camera .dimmer {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		left: 0;
+		top: 0;
+		background: #000;
+		opacity: 0;
+		display: none;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+		.camera .dimmer.beforeFadeIn {
+			display: block;
+			opacity: 0;
+		}
+
+		.camera .dimmer.fadeIn {
+			opacity: 0.85;
+			-webkit-transition: opacity 500ms ease;
+			transition: opacity 500ms ease;
+		}
+
+		.camera .dimmer.beforeFadeOut {
+			display: block;
+			opacity: 0.85;
+		}
+
+		.camera .dimmer.fadeOut {
+			opacity: 0;
+			-webkit-transition: opacity 500ms ease;
+			transition: opacity 500ms ease;
+		}
+
+	.camera .flash {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		left: 0;
+		top: 0;
+		background: #fff;
+		opacity: 1;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+		z-index: 50;
+	}
+
+		.camera .flash.fire {
+			opacity: 0;
+			-webkit-transition: opacity 400ms ease-out;
+			transition: opacity 400ms ease-out;
+		}

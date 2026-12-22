@@ -1,0 +1,208 @@
+/** **********************************************************
+ *
+ *	Music
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.music {
+		top: 620px;
+		height: 516px;
+	}
+
+		.music .btn {
+			width: 80px;
+			height: 80px;
+		}
+
+			.music .btn span {
+				background-size: 160px;
+			}
+
+			.music .btn.mbtndark span {
+				background-position: left -80px;
+			}
+
+				.music .btn.mbtndark.down span {
+					background-position: right -80px;
+				}
+
+			.music .btn.mbtnmainmenu span {
+				background-position: left -160px;
+			}
+
+				.music .btn.mbtnmainmenu.down span {
+					background-position: right -160px;
+				}
+
+		.music .mbtnmainmenu {
+			left: 573px;
+			top: -8px;
+		}
+
+		.music .mbtnup {
+			left: 224px;
+			top: 64px;
+		}
+
+		.music .mbtndown {
+			left: 224px;
+			top: 196px;
+		}
+
+		.music .mbtnleft {
+			left: 158px;
+			top: 130px;
+		}
+
+		.music .mbtnright {
+			left: 292px;
+			top: 130px;
+		}
+
+		.music .mbtntriangle {
+			left: 490px;
+			top: 96px;
+		}
+
+		.music .mbtnred {
+			left: 510px;
+			top: 242px;
+		}
+
+		.music .mbtngreen {
+			left: 600px;
+			top: 156px;
+		}
+
+		.music .btn.mwires {
+			width: 70px;
+			height: 98px;
+		}
+
+			.music .btn.mwires span {
+				background-position: 300px -240px;
+			}
+
+				.music .btn.mwires.down span {
+					background-position: left -240px;
+				}
+
+		.music .btn.mwires1 {
+			left: 390px;
+			top: 116px;
+		}
+
+		.music .btn.mwires2 {
+			left: 390px;
+			top: 216px;
+		}
+
+		.music .btn.mwires3 {
+			left: 390px;
+			top: 316px;
+		}
+
+
+		.music .bank_numbers {
+			left: 104px;
+			top: 374px;
+			width: 558px;
+			height: 18px;
+			background-size: 558px;
+		}
+
+		.music .btn.msbanks {
+			width: 64px;
+			height: 116px;
+			top: 296px;
+		}
+
+			.music .btn.msbanks span {
+				background-position: 160px -338px;
+			}
+
+				.music .btn.msbanks.down span {
+					background-position: left -338px;
+				}
+
+		.music .btn.msbank1 {
+			left: 80px;
+		}
+
+		.music .btn.msbank2 {
+			left: 140px;
+		}
+
+		.music .btn.msbank3 {
+			left: 200px;
+		}
+
+		.music .btn.msbank4 {
+			left: 260px;
+		}
+
+
+		.music .btn.mrbanks {
+			width: 72px;
+			height: 60px;
+			top: 350px;
+		}
+
+			.music .btn.mrbanks span {
+				background-position: 160px -338px;
+			}
+
+				.music .btn.mrbanks.down span {
+					background-position: -80px -338px;
+				}
+
+		.music .btn.mrbank1 {
+			left: 480px;
+		}
+
+		.music .btn.mrbank2 {
+			left: 550px;
+		}
+
+		.music .btn.mrbank3 {
+			left: 620px;
+		}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+	.circuitboard {
+		background-image: url(images/music_faceplate@2x~ipad.png);
+	}
+
+	.music .btn span {
+		background-image: url(images/music_buttons_unpacked@2x~ipad.png?v203);
+	}
+
+	.music .bank_numbers {
+		background-image: url(images/music_numbers@2x~ipad.png);
+	}
+
+}

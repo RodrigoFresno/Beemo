@@ -1,0 +1,68 @@
+/** **********************************************************
+ *
+ *	Sound Board
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	.soundboard .carousel li {
+		font-size: 80px;
+		background-size: 300px;
+	}
+
+	/*
+	.soundboard .carousel li div.bitmap {
+		width: 300px;
+		height: 330px;
+		background-size: 900px;
+	}
+
+	.soundboard .finn 		div.bitmap {background-position: -300px bottom;}
+	.soundboard .jake 		div.bitmap {background-position: -600px top;}
+	.soundboard .iceking 	div.bitmap {background-position: 0 bottom;}
+	.soundboard .lsp 		div.bitmap {background-position: -300px top;}
+	.soundboard .bubblegum	div.bitmap {background-position: 0 top;}
+	.soundboard .marceline  div.bitmap {background-position: 0 top;}
+	*/
+
+	.soundboard span.prev, .soundboard span.next {
+		width: 80px;
+		height: 80px;
+		border-radius: 10px;
+		background-size: 160px;
+	}
+
+	.soundboard .menu {
+		font-size: 36px;
+	}
+
+	.soundboard .sounds p {
+		font-size: 36px;
+	}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="utf-8" />
+
+<title>Beemo</title>
+
+<!--
+
+TM & (c) Copyright Cartoon Network
+(s13)
+
+-->
+
+<meta name="format-detection" content="telephone=no" />
+
+<!-- v3: viewport-fit=cover + standalone metas were only in a commented
+     TODO block before, so iOS home-screen mode letterboxed the page
+     inside the safe areas (bands + short innerHeight + zero insets).
+     Cover makes the teal body reach every edge; shim.js centres the
+     320x568 design window inside it. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#66bdb0" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="apple-touch-icon" href="apple-touch-icon.svg" />
+
+<!-- TODO: concat and minify all these for production app. -->
+<!-- NOTE: order matters because of cascading inheritance! -->
+<link rel="stylesheet" type="text/css" href="css/base.css" />
+<link rel="stylesheet" type="text/css" href="css/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="football/base.css" />
+<link rel="stylesheet" type="text/css" href="football/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="kompy/base.css" />
+<link rel="stylesheet" type="text/css" href="kompy/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="parade/base.css" />
+<link rel="stylesheet" type="text/css" href="parade/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="music/base.css" />
+<link rel="stylesheet" type="text/css" href="music/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="soundboard/base.css" />
+<link rel="stylesheet" type="text/css" href="soundboard/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="camera/base.css" />
+<link rel="stylesheet" type="text/css" href="camera/devices.css" />
+
+<!-- NOTE: cascades from some camera css -->
+<link rel="stylesheet" type="text/css" href="wallpaper/base.css" />
+<link rel="stylesheet" type="text/css" href="wallpaper/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="alarms/base.css" />
+<link rel="stylesheet" type="text/css" href="alarms/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="ringtones/base.css" />
+<link rel="stylesheet" type="text/css" href="ringtones/devices.css" />
+
+<link rel="stylesheet" type="text/css" href="help/base.css" />
+<link rel="stylesheet" type="text/css" href="help/devices.css" />
+<link rel="stylesheet" type="text/css" href="web.css" />
+
+</head>
+<body>
+
+<div id="beemo-wrap">
+<div class="crop no-hide">
+	<div class="container">
+		<div class="bmoscreen">
+			<div class="bmos"></div><!-- .bmos -->
+
+			<div class="screengame football"></div><!-- .screengame.football -->
+
+			<div class="screengame kompy"></div><!-- .screengame.kompy -->
+
+			<div class="faces hide">
+				<div class="iris_dot"></div>
+				<div class="eye left"></div>
+				<div class="eye center"></div>
+				<div class="eye right"></div>
+			</div><!-- .faces -->
+
+			<div class="screengame parade"></div><!-- .screengame.parade -->
+
+			<div class="screengame soundboard"></div><!-- .screengame.soundboard -->
+
+			<div class="screengame alarms"></div><!-- .screengame.alarms -->
+
+			<div class="screengame ringtones"></div><!-- .screengame.ringtones -->
+
+			<div class="screengame helpmenu"></div><!-- .screengame.helpmenu -->
+
+			<div class="screengame schedule"></div><!-- .screengame.schedule -->
+
+			<div class="screenmenus menuparent animated hide">
+				<div id="mainmenu" class="menu">
+					<ul>
+						<li data-type="sub" data-value="games">Jogos</li>
+						<li data-type="view" data-value="camera">Câmera</li>
+						<li data-type="view" data-value="ringtones">Toques</li>
+						<li data-type="view" data-value="soundboard">Caixa de Vozes</li>
+						<li data-type="view" data-value="music">Música</li>
+						<li data-type="view" data-value="alarms">Alarmes</li>
+						<li data-type="view" data-value="wallpaper">Papel de parede</li>
+						<li data-type="view" data-value="help">Ajuda</li>
+
+						<li class="spacer_only"></li>
+						<li class="legal" data-type="view" data-value="privacy">Política de Privacidade</li>
+						<li class="legal" data-type="view" data-value="terms">Termos de Uso</li>
+
+					</ul>
+					<div class="scrollbar"><span class="handle"></span></div>
+				</div>
+
+				<div id="sub_games" class="menu submenu hide">
+					<ul>
+						<li data-type="view" data-value="football">Pro Football 1861</li>
+						<li data-type="view" data-value="kompy">Kompy's Kastle</li>
+						<li data-type="view" data-value="parade">Desfile da Conversa</li>
+						<li data-type="back" class="back">Voltar</li>
+					</ul>
+				</div>
+
+
+			</div><!-- .screenmenus -->
+
+			<div class="screengame activeAlarm"></div><!-- .screengame.activeAlarm -->
+		</div><!-- .bmoscreen -->
+
+		<div class="circuitboard"></div><!-- .circuitboard -->
+		<div class="music"></div><!-- .music -->
+
+		<div class="faceplate"></div><!-- .faceplate -->
+
+		<div class="controls">
+			<div class="btn btnmainmenu"><span></span></div>
+
+			<div class="btn btnarrows">
+				<span></span>
+				<span class="btnup"></span>
+				<span class="btndown"></span>
+				<span class="btnleft"></span>
+				<span class="btnright"></span>
+			</div>
+
+			<div class="btn btntriangle"><span></span></div>
+
+			<div class="btn btnred"><span></span></div>
+
+			<div class="btn btngreen"><span></span></div>
+		</div><!-- .controls -->
+
+		<div class="instructionsView hide">
+			<div id="help1" class="help"></div>
+			<div id="help2" class="help"></div>
+			<div id="help3" class="help"></div>
+			<div id="help4" class="help"></div>
+			<div id="help5" class="help"></div>
+		</div><!-- .instructionsView -->
+
+
+		<!-- No upgrade/purchase screen: everything is unlocked. -->
+
+		<div class="camera hide"></div><!-- .camera / also used for wallpaper -->
+
+		<div class="fullscreen activeAlarm hide"></div><!-- .fullscreen.activeAlarm -->
+
+		<div class="blockAll"></div><!-- .blockAll -->
+	</div><!-- .container -->
+</div><!-- .crop -->
+
+<div id="beemo-dialog" class="beemo-shim-ui" role="dialog" aria-modal="true">
+	<div class="beemo-shim-card">
+		<h3></h3>
+		<p></p>
+		<div class="beemo-shim-btns"></div>
+	</div>
+</div>
+<div id="beemo-livecam">
+	<video playsinline autoplay muted></video>
+	<div class="livecam-btns">
+		<button type="button" class="cancel">Cancelar</button>
+		<button type="button" class="snap">Foto!</button>
+		<button type="button" class="library">Biblioteca</button>
+	</div>
+</div>
+<div id="beemo-toast"></div>
+<div id="beemo-version" aria-hidden="true">v6 · dublado · som corrigido</div>
+</div><!-- #beemo-wrap -->
+
+<!-- Web shim replaces cordova-2.3.0.js + the 9 Cordova plugin scripts.
+     It must load before the app code (it defines LowLatencyAudio,
+     MicLevel, PlayHaven, ... and unlocks everything locally). -->
+<script src="assets-0.js"></script>
+<script src="assets-1.js"></script>
+<script src="assets-2.js"></script>
+<script src="assets-3.js"></script>
+<script src="assets-4.js"></script>
+<script src="assets-5.js"></script>
+<script src="assets-6.js"></script>
+<script src="assets-7.js"></script>
+<script src="assets-8.js"></script>
+<script src="assets-9.js"></script>
+<script src="assets-10.js"></script>
+<script src="assets-11.js"></script>
+<script src="assets-12.js"></script>
+<script src="assets-resolver.js"></script>
+<script src="shim.js"></script>
+<script src="js/vendor/zepto.min.js"></script>
+<script src="js/vendor/underscore.min.js"></script>
+
+<script src="js/vendor/Carouselstronaut.js"></script>
+
+<!-- TODO: concat and minify all these for production app. -->
+<script src="js/zepto.touch.js"></script>
+<script src="js/lib.js"></script>
+<script src="js/base.js"></script>
+<script src="js/class.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/preloader.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/animation-sheet-tz-one.js"></script>
+<script src="js/animation.js"></script>
+<script src="js/sprite.js"></script>
+<script src="js/anim-json.js"></script>
+<script src="js/face.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/mainmenu.js"></script>
+<script src="js/instructions-view.js"></script>
+<script src="js/schedule-view.js"></script>
+<script src="js/upgrade-view.js"></script>
+
+<script src="football/football-view.js"></script>
+<script src="football/anim-json.js"></script>
+<script src="football/game.js"></script>
+<script src="football/abe.js"></script>
+<script src="football/ball.js"></script>
+
+<script src="kompy/kompy-view.js"></script>
+<script src="kompy/lib/impact/impact.js"></script>
+<script src="kompy/lib/game/main.js"></script>
+
+<script src="parade/parade-view.js"></script>
+<script src="parade/anim-json.js"></script>
+<script src="parade/balloon.js"></script>
+
+<script src="music/music-view.js"></script>
+<script src="music/music-panel.js"></script>
+
+<script src="soundboard/soundboard-view.js"></script>
+
+<script src="camera/camera-view.js"></script>
+
+<script src="wallpaper/wallpaper-view.js"></script>
+
+<script src="alarms/alarms-view.js"></script>
+<script src="alarms/active-alarm-views.js"></script>
+
+<script src="ringtones/ringtones-view.js"></script>
+
+<script src="help/helpmenu-view.js"></script>
+
+</body>
+</html>

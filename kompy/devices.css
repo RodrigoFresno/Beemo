@@ -1,0 +1,95 @@
+/** **********************************************************
+ *
+ *	Kompy
+ *
+ *	Use this file for device-specific styles
+ *
+ */
+
+
+/**
+ * 4" Retina iPhone/iPod Styles
+ */
+@media all and (min-device-height: 568px) {
+
+
+}
+
+
+/**
+ * iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) {
+
+	#kompycanvas {
+		position: absolute;
+		left: -10px;
+		top: -6px;
+		width: 640px;
+		height: 520px;
+	}
+
+	.kompy .score {
+		font-size: 60px;
+	}
+
+	.kompy .screen {
+		background-size: 510px;
+	}
+
+	.kompy .smooch p {
+		font-size: 80px;
+	}
+
+	.kompy .instructions p {
+		font-size: 60px;
+	}
+
+	.kompy .youwin div {
+		width: 512px;
+		height: 512px;
+		background-size: 1024px;
+	}
+
+	.kompy .leveltitle p {
+		font-size: 120px;
+	}
+
+	.kompy .leveltitle div {
+		background-position: 38% 172px;
+		background-size: 104px;
+		height: 172px;
+		font-size: 80px;
+	}
+
+	.kompy .gameover {
+		font-size: 60px;
+	}
+
+		.kompy .gameover .your_score_val {
+			font-size: 120px;
+		}
+
+	.kompy .bottombar {
+		height: 100px;
+		font-size: 80px;
+	}
+
+		.kompy .play_again {
+			line-height: 100px;
+		}
+
+	.kompy .resume span {
+		border-bottom-width: 8px;
+	}
+
+}
+
+
+/**
+ * Retina iPad
+ */
+@media all and (min-device-width: 700px) and (min-device-height: 1024px) and (pointer: coarse) and (-webkit-min-device-pixel-ratio: 2) {
+
+
+}

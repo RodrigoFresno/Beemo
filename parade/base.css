@@ -1,0 +1,121 @@
+/** **********************************************************
+ *
+ *	Parade
+ *
+ *	Use this file for Shared styles and 3.5" iPhone/iPod styles
+ *
+ */
+
+.parade .gamecontainer {
+	/*background: #d2fde4;*/
+}
+
+.parade .start {
+	background: #8ba53c url(images/scrn_title.png) center center;
+	background-size: 315px;
+}
+
+.parade .words {
+	display: none;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.parade .question {
+		background: #3E97FF;
+	}
+
+	.parade .answer {
+		background: #d2fde4;
+	}
+
+	.parade .words p {
+		position: absolute;
+		left: 3%;
+		top: 0;
+		width: 96%;
+		height: 100%;
+		font-size: 110px;
+		display: table;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+		z-index: 30;
+	}
+
+		.parade .words p span {
+			display: table-cell;
+			vertical-align: middle;
+			text-align: center;
+			font-size: 100%;
+			line-height: 0.65em;
+			-webkit-transform: translateZ(0);
+			transform: translateZ(0);
+		}
+
+.parade .talk {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 8%;
+	margin: auto;
+	width: 106px;
+	height: 77px;
+	background: url(images/convo_parade_icons_unpacked.png);
+	background-position: 0 0;
+	background-size: 256px;
+	display: none;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.parade .talk.pulse {
+		background-position: -106px 0;
+	}
+
+.parade .meter {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 6%;
+	margin: auto;
+	width: 211px;
+	height: 16px;
+	background: url(images/convo_parade_icons_unpacked.png);
+	background-position: 0 -90px;
+	background-size: 256px;
+	display: none;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
+}
+
+	.parade .meter span {
+		display: block;
+		position: absolute;
+		left: 0%;
+		top: -2px;
+		width: 43px;
+		height: 26px;
+		background: url(images/convo_parade_icons_unpacked.png);
+		background-position: -211px -90px;
+		background-size: 256px;
+		-webkit-transition: left 400ms ease;
+		transition: left 400ms ease;
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+
+.parade .resume {
+	background: rgba(0, 0, 0, 0.75);
+	color: #fff;
+	text-align: center;
+	z-index: 99;
+	display: none;
+}
+
+	.parade .resume p {
+		padding-top: 2.5em;
+	}
+
+	.parade .resume span {
+		border-bottom: 4px solid #fff;
+	}
