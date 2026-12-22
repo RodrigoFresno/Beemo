@@ -556,12 +556,12 @@
 	   entrada aqui: o clique dele é o feedback confirmar/cancelar da
 	   chave de dublagem, tocado já no touchstart (um som por aperto). */
 	var CLICK_DEFS = {
-		phys_dpad:     { path: 'audio/ui/menu_select2.mp3', rate: 1.00, volume: 0.55 },
-		phys_triangle: { path: 'audio/ui/menu_cancel.mp3',  rate: 1.18, volume: 0.50 },
-		phys_red:      { path: 'audio/ui/menu_select.mp3',  rate: 1.00, volume: 0.55 },
-		phys_green:    { path: 'audio/ui/menu_select.mp3',  rate: 1.28, volume: 0.50 },
-		phys_menu:     { path: 'audio/ui/menu_select2.mp3', rate: 0.82, volume: 0.55 },
-		phys_select2:  { path: 'audio/ui/menu_cancel.mp3',  rate: 0.88, volume: 0.50 }
+		phys_dpad:     { path: 'audio/ui/menu_select2.mp3', rate: 1.00, volume: 1.00 },
+		phys_triangle: { path: 'audio/ui/menu_cancel.mp3',  rate: 1.18, volume: 1.00 },
+		phys_red:      { path: 'audio/ui/menu_select.mp3',  rate: 1.00, volume: 1.00 },
+		phys_green:    { path: 'audio/ui/menu_select.mp3',  rate: 1.28, volume: 1.00 },
+		phys_menu:     { path: 'audio/ui/menu_select2.mp3', rate: 0.82, volume: 1.00 },
+		phys_select2:  { path: 'audio/ui/menu_cancel.mp3',  rate: 0.88, volume: 1.00 }
 	};
 	var BUTTON_CLICKS = {
 		up: 'phys_dpad', down: 'phys_dpad',
@@ -835,6 +835,8 @@
 		}
 	}
 	window.__bmoUnlockAudio = unlockAudio;
+	document.addEventListener('touchstart', onGesture, { passive: true });
+	document.addEventListener('pointerdown', onGesture, { passive: true });
 	document.addEventListener('touchend', onGesture, { passive: true });
 	document.addEventListener('pointerup', onGesture, { passive: true });
 	document.addEventListener('click', onGesture, { passive: true });
@@ -1824,8 +1826,33 @@
 	}
 
 	if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+		/* Atualização confiável: sem cache HTTP no sw.js, checagem de
+		   update a cada abertura/volta ao app e recarrega UMA vez
+		   quando um service worker novo assume (sem loop: só se já
+		   havia controller e uma vez por sessão). Era isso que faltava:
+		   a versão nova instalava em segundo plano mas a página aberta
+		   continuava rodando o código velho sem clique. */
+		var hadController = !!navigator.serviceWorker.controller;
+		var swReloaded = false;
+		navigator.serviceWorker.addEventListener('controllerchange', function () {
+			if (!hadController || swReloaded) { return; }
+			try {
+				if (window.sessionStorage.getItem('beemo-sw-reloaded')) { return; }
+				window.sessionStorage.setItem('beemo-sw-reloaded', '1');
+			} catch (e) {}
+			swReloaded = true;
+			window.location.reload();
+		});
 		window.addEventListener('load', function () {
-			navigator.serviceWorker.register('sw.js').catch(function () {});
+			navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+				.then(function (reg) {
+					var check = function () { try { reg.update(); } catch (e) {} };
+					check();
+					document.addEventListener('visibilitychange', function () {
+						if (!document.hidden) { check(); }
+					});
+					window.addEventListener('pageshow', check);
+				}).catch(function () {});
 		});
 	}
 })();
