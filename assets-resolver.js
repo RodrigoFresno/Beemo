@@ -210,4 +210,41 @@
 			return origOpen.apply(this, args);
 		};
 	}
+
+	/* ---- falas originais em inglês: chunks lazy ----
+	   assets-en-0..3.js (chaves en/<caminho>) NÃO entram no index nem
+	   no precache do service worker: a primeira carga não pesa mais.
+	   Só baixam no primeiro desligamento da dublagem (Select), via
+	   BeemoLoadEnglishAssets() chamado pelo shim; depois o service
+	   worker guarda os chunks no cache runtime (stale-while-revalidate
+	   de .js), então desligar de novo não baixa outra vez. */
+	var englishLoad = null;
+	window.BeemoLoadEnglishAssets = function () {
+		if (ASSETS['en/audio/intro/Intro02_Hello_ItsMeBEEMO.mp3']) {
+			return Promise.resolve();
+		}
+		if (!englishLoad) {
+			englishLoad = Promise.all([0, 1, 2, 3].map(function (i) {
+				return new Promise(function (resolve, reject) {
+					var script = document.createElement('script');
+					script.src = 'assets-en-' + i + '.js';
+					script.onload = function () { resolve(); };
+					script.onerror = function () {
+						reject(new Error('assets-en-' + i + '.js'));
+					};
+					document.head.appendChild(script);
+				});
+			})).then(function () {
+				/* Os chunks fazem Object.assign em __BEEMO_ASSETS__;
+				   ASSETS é a mesma referência, já enxerga as chaves en/. */
+				if (!ASSETS['en/audio/intro/Intro02_Hello_ItsMeBEEMO.mp3']) {
+					throw new Error('chunks de inglês vazios');
+				}
+			}).catch(function (err) {
+				englishLoad = null; /* permite tentar de novo */
+				throw err;
+			});
+		}
+		return englishLoad;
+	};
 })();

@@ -5,30 +5,33 @@ Referências em tempo de execução — incluindo nomes montados dinamicamente (
 stickers de 9 grupos, wallpapers 01–15, sons de alarme, módulos ImpactJS do Kompy) — são verificadas
 por `python3 tools/verify_refs.py` (zero quebradas).
 
-**Arquivos listados:** 891  
-**Tamanho somado (sem este MANIFEST):** 32840119 bytes (31.32 MiB)
+Falas: dubladas pt-BR nos caminhos originais; inglês original em `en/<mesmo caminho>`
+(238 arquivos, chave no primeiro Select — ver README v8).
+
+**Arquivos listados:** 1129  
+**Tamanho somado (sem este MANIFEST):** 42948735 bytes (40.96 MiB)
 
 ## Por extensão
 
 | Ext | Arquivos | Bytes |
 |---|---:|---:|
-| .mp3 | 367 | 13815469 |
-| .png | 357 | 9451412 |
-| .jpg | 50 | 8414508 |
-| .js | 88 | 1002073 |
-| .css | 23 | 102015 |
-| .ttf | 2 | 29844 |
-| .md | 1 | 10274 |
-| .html | 1 | 8861 |
-| .py | 1 | 5614 |
+| .css | 23 | 103222 |
 | .gif | 1 | 49 |
+| .html | 1 | 8951 |
+| .jpg | 50 | 8414508 |
+| .js | 88 | 1029258 |
+| .md | 1 | 12022 |
+| .mp3 | 605 | 23893855 |
+| .png | 357 | 9451412 |
+| .py | 1 | 5614 |
+| .ttf | 2 | 29844 |
 
 ## Arquivos
 
 | Arquivo | Bytes |
 |---|---:|
 | Drid Herder Solid.ttf | 19364 |
-| README.md | 10274 |
+| README.md | 12022 |
 | alarms/active-alarm-views.js | 5317 |
 | alarms/alarms-view.js | 38496 |
 | alarms/audio/Alarms01.mp3 | 24057 |
@@ -418,6 +421,244 @@ por `python3 tools/verify_refs.py` (zero quebradas).
 | css/images/inst_triangle_btn.png | 34165 |
 | css/images/inst_triangle_btn@2x~ipad.png | 75910 |
 | css/images/txt_upgrade.png | 2869 |
+| en/alarms/audio/Alarms01.mp3 | 32220 |
+| en/alarms/audio/alarm_LSP.mp3 | 74950 |
+| en/alarms/audio/alarm_adventuretime.mp3 | 47244 |
+| en/alarms/audio/alarm_beemo.mp3 | 33472 |
+| en/alarms/audio/alarm_bus.mp3 | 39273 |
+| en/alarms/audio/alarm_class.mp3 | 34480 |
+| en/alarms/audio/alarm_generic.mp3 | 39732 |
+| en/alarms/audio/alarm_iceking.mp3 | 60935 |
+| en/alarms/audio/alarm_lesson.mp3 | 38289 |
+| en/alarms/audio/alarm_lunchtime.mp3 | 20932 |
+| en/alarms/audio/alarm_practise.mp3 | 58850 |
+| en/alarms/audio/alarm_princessbubblegum.mp3 | 44713 |
+| en/alarms/audio/alarm_snack.mp3 | 42212 |
+| en/alarms/audio/alarm_wake.mp3 | 68089 |
+| en/audio/games/General_Games01_whoWantsToPlayVideoGames.mp3 | 61016 |
+| en/audio/games/General_Games02_madeThisJustForYou.mp3 | 61016 |
+| en/audio/games/General_Games11_thatWasAWESOME.mp3 | 36602 |
+| en/audio/games/General_Games29_PONEAGE.mp3 | 29090 |
+| en/audio/games/Player_Lose01_iWin.mp3 | 29716 |
+| en/audio/games/Player_Lose02_beemoWins.mp3 | 31594 |
+| en/audio/games/Player_Lose03_bowToSensei.mp3 | 42236 |
+| en/audio/games/Player_Lose04_BeemoNo_1.mp3 | 40984 |
+| en/audio/games/Player_Lose05_TotalDomination.mp3 | 45366 |
+| en/audio/games/Player_Lose06_betterLuckNextTime.mp3 | 42862 |
+| en/audio/games/Player_Lose09_GAMEOVER.mp3 | 29716 |
+| en/audio/games/Player_Win01_defeated_notDeleted.mp3 | 76040 |
+| en/audio/games/Player_Win02_youWin.mp3 | 26586 |
+| en/audio/games/Player_Win03_player1No1.mp3 | 61016 |
+| en/audio/games/Player_Win04_NiceJob.mp3 | 27838 |
+| en/audio/games/Player_Win05_youWonIt.mp3 | 30342 |
+| en/audio/games/Player_Win06_congratulations.mp3 | 84178 |
+| en/audio/games/Player_Win07_VICTORY.mp3 | 30342 |
+| en/audio/games/Player_Win09_DoYouWantToPLayAgain.mp3 | 37228 |
+| en/audio/help/HELP_App_Instructions04_d_pad.mp3 | 51626 |
+| en/audio/help/HELP_App_Instructions05_select_btn.mp3 | 56634 |
+| en/audio/help/HELP_App_Instructions06_mainMenu_btn.mp3 | 60390 |
+| en/audio/help/HELP_App_push_triangle_Btn.mp3 | 49122 |
+| en/audio/help/HELP_Other29_touch_menu_items_alt.mp3 | 50374 |
+| en/audio/intro/HELP_App_Instructions02_touchMenu_items.mp3 | 45992 |
+| en/audio/intro/Intro02_Hello_ItsMeBEEMO.mp3 | 50374 |
+| en/audio/reactions/Game_Select09_Lets_Play.mp3 | 32220 |
+| en/audio/reactions/Intro01_HELLO_there.mp3 | 37854 |
+| en/audio/reactions/Intro06_Its_beemo_Time.mp3 | 43488 |
+| en/audio/reactions/Poke05_MyFace.mp3 | 27838 |
+| en/audio/reactions/Poke06_BeGentle.mp3 | 54756 |
+| en/audio/reactions/Poke07_knockItOff.mp3 | 27212 |
+| en/audio/reactions/Poke08_whyAreYouPoking.mp3 | 46618 |
+| en/audio/reactions/Shake04_thatWasFun.mp3 | 27212 |
+| en/audio/reactions/Shake05_DancingMachine.mp3 | 43488 |
+| en/audio/reactions/Shake06_dontShakeMeTooHard.mp3 | 35350 |
+| en/audio/reactions/Shake07_easyOnTheMerch.mp3 | 44740 |
+| en/audio/reactions/Shake09_pleaseStopShakingBeemo.mp3 | 52878 |
+| en/audio/reactions/Tickle01_ThatTickles1.mp3 | 38480 |
+| en/audio/reactions/Tickle01_ThatTickles2.mp3 | 34724 |
+| en/audio/reactions/Tickle05_cutThatOut.mp3 | 29090 |
+| en/audio/reactions/Tickle06_tooMuchTickling.mp3 | 38480 |
+| en/camera/audio/Camera01_camera.mp3 | 22830 |
+| en/camera/audio/Camera02_beemoIsCamera.mp3 | 42236 |
+| en/camera/audio/Camera05_beemoCam.mp3 | 30968 |
+| en/football/audio/Game_Select03_proFootball1861.mp3 | 56634 |
+| en/football/audio/Game_Select04_profootball_alt2.mp3 | 30968 |
+| en/football/audio/Game_Select05_proFootball_alt1.mp3 | 25960 |
+| en/help/audio/Other03_word.mp3 | 22204 |
+| en/help/audio/Other18_makeAChoice.mp3 | 32220 |
+| en/help/audio/Other19_touchYourChoice.mp3 | 37228 |
+| en/kompy/audio/Game_Select01_KompiesKastle.mp3 | 30968 |
+| en/kompy/audio/General_Games04_kompiesKastle_alt1.mp3 | 87308 |
+| en/music/audio/Music01_MUSIC.mp3 | 25960 |
+| en/music/audio/Music02_MakeMusicWithCircuitBoard.mp3 | 57260 |
+| en/music/audio/Music04_Like8bit.mp3 | 47244 |
+| en/music/audio/Music05_danceParty.mp3 | 51626 |
+| en/music/audio/Music06_thatOneTickled.mp3 | 57260 |
+| en/music/audio/Music07_soundsGood.mp3 | 56634 |
+| en/music/audio/Music10_chipTunes.mp3 | 32846 |
+| en/music/audio/Music11_bendCircuits.mp3 | 82926 |
+| en/parade/audio/Conversation_Parade_Bored02.mp3 | 42236 |
+| en/parade/audio/Conversation_Parade_Bored04.mp3 | 47244 |
+| en/parade/audio/Conversation_Parade_Bored05.mp3 | 49748 |
+| en/parade/audio/Conversation_Parade_Bored06.mp3 | 49748 |
+| en/parade/audio/Conversation_Parade_Bored07.mp3 | 55382 |
+| en/parade/audio/Conversation_Parade_Bored08.mp3 | 46618 |
+| en/parade/audio/Conversation_Parade_Bored09.mp3 | 39732 |
+| en/parade/audio/Conversation_Parade_Bored10.mp3 | 49122 |
+| en/parade/audio/Conversation_Parade_Bored11.mp3 | 37228 |
+| en/parade/audio/Conversation_Parade_Bored12.mp3 | 35350 |
+| en/parade/audio/Conversation_Parade_Bored13.mp3 | 104836 |
+| en/parade/audio/Conversation_Parade_Bored15.mp3 | 45366 |
+| en/parade/audio/Conversation_Parade_Bored16.mp3 | 54756 |
+| en/parade/audio/Conversation_Parade_Interested01.mp3 | 59764 |
+| en/parade/audio/Conversation_Parade_Interested02.mp3 | 35976 |
+| en/parade/audio/Conversation_Parade_Interested03.mp3 | 49122 |
+| en/parade/audio/Conversation_Parade_Interested04.mp3 | 19700 |
+| en/parade/audio/Conversation_Parade_Interested07.mp3 | 22204 |
+| en/parade/audio/Conversation_Parade_Interested08.mp3 | 37228 |
+| en/parade/audio/Conversation_Parade_Interested09.mp3 | 41610 |
+| en/parade/audio/Conversation_Parade_Interested10.mp3 | 43488 |
+| en/parade/audio/Conversation_Parade_Interested11.mp3 | 66650 |
+| en/parade/audio/Conversation_Parade_Interested12.mp3 | 27212 |
+| en/parade/audio/Conversation_Parade_Interested13.mp3 | 32220 |
+| en/parade/audio/Conversation_Parade_Interested14.mp3 | 37228 |
+| en/parade/audio/Conversation_Parade_Interested15.mp3 | 33472 |
+| en/parade/audio/Conversation_Parade_Interested16.mp3 | 30342 |
+| en/parade/audio/Conversation_Parade_Random01.mp3 | 73536 |
+| en/parade/audio/Conversation_Parade_Random03.mp3 | 61016 |
+| en/parade/audio/Conversation_Parade_Sleep01.mp3 | 89812 |
+| en/parade/audio/Conversation_Parade_Sleep02.mp3 | 37854 |
+| en/parade/audio/Conversation_Parade_Sleep03.mp3 | 27838 |
+| en/parade/audio/Conversation_Parade_Sleep04.mp3 | 54756 |
+| en/parade/audio/Conversation_Parade_Starters01.mp3 | 69780 |
+| en/parade/audio/Conversation_Parade_Starters02.mp3 | 53492 |
+| en/parade/audio/Conversation_Parade_Starters03.mp3 | 55370 |
+| en/parade/audio/Conversation_Parade_Starters04.mp3 | 80422 |
+| en/parade/audio/Conversation_Parade_Starters05.mp3 | 52252 |
+| en/parade/audio/Conversation_Parade_Starters06.mp3 | 77918 |
+| en/parade/audio/Conversation_Parade_Starters07.mp3 | 65398 |
+| en/parade/audio/Conversation_Parade_Starters08.mp3 | 102332 |
+| en/parade/audio/Conversation_Parade_Starters09.mp3 | 84178 |
+| en/parade/audio/Conversation_Parade_Starters10.mp3 | 39106 |
+| en/parade/audio/Conversation_Parade_Starters11.mp3 | 37228 |
+| en/parade/audio/Conversation_Parade_Starters12.mp3 | 67902 |
+| en/parade/audio/Conversation_Parade_Starters13.mp3 | 49122 |
+| en/parade/audio/Conversation_Parade_Starters14.mp3 | 47244 |
+| en/parade/audio/Conversation_Parade_Starters15.mp3 | 43488 |
+| en/parade/audio/Conversation_Parade_Starters16.mp3 | 42236 |
+| en/parade/audio/Conversation_Parade_Starters17.mp3 | 62894 |
+| en/parade/audio/Conversation_Parade_Starters18.mp3 | 70406 |
+| en/parade/audio/Conversation_Parade_Starters19.mp3 | 54130 |
+| en/parade/audio/Conversation_Parade_Starters20.mp3 | 67276 |
+| en/parade/audio/Conversation_Parade_Starters21.mp3 | 42862 |
+| en/parade/audio/Conversation_Parade_Starters22.mp3 | 40984 |
+| en/parade/audio/Conversation_Parade_Starters23.mp3 | 80422 |
+| en/parade/audio/Conversation_Parade_Starters24.mp3 | 61016 |
+| en/parade/audio/Conversation_Parade_Starters25.mp3 | 46618 |
+| en/parade/audio/Conversation_Parade_Starters26.mp3 | 56008 |
+| en/parade/audio/Conversation_Parade_Starters27.mp3 | 136136 |
+| en/parade/audio/Conversation_Parade_Starters28.mp3 | 62268 |
+| en/parade/audio/Conversation_Parade_Starters29.mp3 | 61016 |
+| en/parade/audio/Conversation_Parade_Starters30.mp3 | 62268 |
+| en/parade/audio/Conversation_Parade_Starters31.mp3 | 72910 |
+| en/parade/audio/Conversation_Parade_Wake01.mp3 | 68528 |
+| en/parade/audio/Conversation_Parade_Wake02.mp3 | 27212 |
+| en/parade/audio/Conversation_Parade_Wake03.mp3 | 35976 |
+| en/parade/audio/Conversation_Parade_Wake04.mp3 | 54130 |
+| en/parade/audio/Game_Select07_ConversationParade.mp3 | 39106 |
+| en/parade/audio/Game_Select08_conversationParade_alt.mp3 | 27838 |
+| en/ringtones/audio/CheckPlease_FINAL.mp3 | 44636 |
+| en/ringtones/audio/DramaBomb_FINAL.mp3 | 50164 |
+| en/ringtones/audio/Finn_PartyStarted_FINAL.mp3 | 39116 |
+| en/ringtones/audio/HeyGirlHeyGirl_FINAL.mp3 | 53805 |
+| en/ringtones/audio/PunchaYoBuns_FINAL.mp3 | 89801 |
+| en/ringtones/audio/Ringtones01_ringtones.mp3 | 29716 |
+| en/ringtones/audio/Ringtones02_ringRingRing.mp3 | 29716 |
+| en/soundboard/audio/MainMenu_Soundboard01.mp3 | 32846 |
+| en/soundboard/audio/MainMenu_soundboard_Promotion10.mp3 | 46618 |
+| en/soundboard/audio/Soundboard04_lookWhosTalking.mp3 | 38480 |
+| en/soundboard/audio/bmo/Camera13.mp3 | 36602 |
+| en/soundboard/audio/bmo/General_Games01.mp3 | 61016 |
+| en/soundboard/audio/bmo/Intro06.mp3 | 43488 |
+| en/soundboard/audio/bmo/Music05.mp3 | 51626 |
+| en/soundboard/audio/bmo/Player_Win06.mp3 | 84178 |
+| en/soundboard/audio/bmo/Shake05.mp3 | 43488 |
+| en/soundboard/audio/bubblegum/12_ThatWasAwesome.mp3 | 33806 |
+| en/soundboard/audio/bubblegum/13_WhatHaveYouDone.mp3 | 30687 |
+| en/soundboard/audio/bubblegum/14_WhatTheHey.mp3 | 43882 |
+| en/soundboard/audio/bubblegum/15_WhatWasPoint.mp3 | 28524 |
+| en/soundboard/audio/bubblegum/16_YouGuysBest.mp3 | 39563 |
+| en/soundboard/audio/bubblegum/1_AthenasIn.mp3 | 31881 |
+| en/soundboard/audio/bubblegum/2_AwFudge.mp3 | 29959 |
+| en/soundboard/audio/bubblegum/3_Awesome.mp3 | 10279 |
+| en/soundboard/audio/bubblegum/4_BeCareful.mp3 | 17241 |
+| en/soundboard/audio/bubblegum/5_CheckPlease.mp3 | 14363 |
+| en/soundboard/audio/bubblegum/6_ILovePink.mp3 | 22761 |
+| en/soundboard/audio/bubblegum/7_LookOut.mp3 | 14839 |
+| en/soundboard/audio/bubblegum/8_MySpaghetti.mp3 | 14603 |
+| en/soundboard/audio/bubblegum/9_NoHardFeelings.mp3 | 47246 |
+| en/soundboard/audio/finn/10_ReleaseFinnBomb.mp3 | 19889 |
+| en/soundboard/audio/finn/11_SeeYouNightosphere.mp3 | 34772 |
+| en/soundboard/audio/finn/12_Skadow.mp3 | 14840 |
+| en/soundboard/audio/finn/13_SoProtected.mp3 | 31405 |
+| en/soundboard/audio/finn/14_SuperGood.mp3 | 18203 |
+| en/soundboard/audio/finn/15_ThankYouPB.mp3 | 26604 |
+| en/soundboard/audio/finn/16_ThatsGross.mp3 | 19884 |
+| en/soundboard/audio/finn/18_YayKnights.mp3 | 36204 |
+| en/soundboard/audio/finn/1_Bam.mp3 | 20117 |
+| en/soundboard/audio/finn/2_ComeOverHere.mp3 | 23246 |
+| en/soundboard/audio/finn/3_Diggy.mp3 | 17719 |
+| en/soundboard/audio/finn/5_ItsVampire.mp3 | 31404 |
+| en/soundboard/audio/finn/6_MathThis.mp3 | 11962 |
+| en/soundboard/audio/finn/7_NoOneFlicks.mp3 | 35725 |
+| en/soundboard/audio/finn/8_OhGlobMan.mp3 | 16043 |
+| en/soundboard/audio/finn/9_PooBrain.mp3 | 34762 |
+| en/soundboard/audio/iceking/10_SoiledTunic.mp3 | 62123 |
+| en/soundboard/audio/iceking/11_StillNotHappy.mp3 | 22765 |
+| en/soundboard/audio/iceking/12_WantHappy.mp3 | 26841 |
+| en/soundboard/audio/iceking/1_BeautifulPrincess.mp3 | 26609 |
+| en/soundboard/audio/iceking/3_IceKingFine.mp3 | 26843 |
+| en/soundboard/audio/iceking/4_IsSomeone.mp3 | 22761 |
+| en/soundboard/audio/iceking/5_NeverTakeAlive.mp3 | 40526 |
+| en/soundboard/audio/iceking/7_RaisedFrostyDander.mp3 | 58290 |
+| en/soundboard/audio/iceking/9_Smooth.mp3 | 23958 |
+| en/soundboard/audio/jake/10_ThisHorseWhack.mp3 | 26128 |
+| en/soundboard/audio/jake/11_TossJakesploder.mp3 | 21569 |
+| en/soundboard/audio/jake/12_WhatABumbleberry.mp3 | 32850 |
+| en/soundboard/audio/jake/1_CheckPlease.mp3 | 13645 |
+| en/soundboard/audio/jake/2_DieUnholy.mp3 | 24443 |
+| en/soundboard/audio/jake/3_FinnJakeStyle.mp3 | 23967 |
+| en/soundboard/audio/jake/4_OhMyGrod.mp3 | 18682 |
+| en/soundboard/audio/jake/5_Romance.mp3 | 19401 |
+| en/soundboard/audio/jake/6_ScaresFilling.mp3 | 25407 |
+| en/soundboard/audio/jake/7_Skadow.mp3 | 14840 |
+| en/soundboard/audio/jake/8_Suspense.mp3 | 34522 |
+| en/soundboard/audio/jake/9_TakeBath.mp3 | 42442 |
+| en/soundboard/audio/lsp/10_WhatTheLump.mp3 | 11964 |
+| en/soundboard/audio/lsp/11_WhatTheStuff.mp3 | 44845 |
+| en/soundboard/audio/lsp/12_WhyDoThat.mp3 | 21082 |
+| en/soundboard/audio/lsp/1_DramaBomb.mp3 | 17962 |
+| en/soundboard/audio/lsp/2_GetTouchFeelings.mp3 | 28289 |
+| en/soundboard/audio/lsp/3_HeyImHere.mp3 | 22042 |
+| en/soundboard/audio/lsp/4_LookHot.mp3 | 18440 |
+| en/soundboard/audio/lsp/5_OhMyGlob.mp3 | 24201 |
+| en/soundboard/audio/lsp/6_OhYeah.mp3 | 17479 |
+| en/soundboard/audio/lsp/7_Smooth.mp3 | 12919 |
+| en/soundboard/audio/lsp/8_ThisBod.mp3 | 54920 |
+| en/soundboard/audio/lsp/9_TimeLife.mp3 | 39321 |
+| en/soundboard/audio/marceline/MarcieAudio_01.mp3 | 33408 |
+| en/soundboard/audio/marceline/MarcieAudio_02.mp3 | 60288 |
+| en/soundboard/audio/marceline/MarcieAudio_03.mp3 | 31954 |
+| en/soundboard/audio/marceline/MarcieAudio_04.mp3 | 14688 |
+| en/soundboard/audio/marceline/MarcieAudio_05.mp3 | 57298 |
+| en/soundboard/audio/marceline/MarcieAudio_06.mp3 | 49234 |
+| en/soundboard/audio/marceline/MarcieAudio_07.mp3 | 41554 |
+| en/soundboard/audio/marceline/MarcieAudio_08.mp3 | 31570 |
+| en/soundboard/audio/marceline/MarcieAudio_09.mp3 | 68818 |
+| en/soundboard/audio/marceline/MarcieAudio_10.mp3 | 26194 |
+| en/wallpaper/audio/MainMenu_Wallpapers01.mp3 | 34098 |
+| en/wallpaper/audio/Wallpapers02_putThemOnYourScreen.mp3 | 37854 |
+| en/wallpaper/audio/Wallpapers03_paperAllOverYourWall.mp3 | 53504 |
+| en/wallpaper/audio/Wallpapers04_specialWallpapers.mp3 | 62894 |
 | football/abe.js | 6817 |
 | football/anim-json.js | 1939 |
 | football/audio/Abe_move.mp3 | 10767 |
@@ -484,11 +725,11 @@ por `python3 tools/verify_refs.py` (zero quebradas).
 | images/faces/beemo_grumpy_talk.png | 11934 |
 | images/faces/camera_shutter.png | 47640 |
 | images/small.gif | 49 |
-| index.html | 8861 |
+| index.html | 8951 |
 | js/anim-json.js | 169637 |
 | js/animation-sheet-tz-one.js | 6555 |
 | js/animation.js | 2122 |
-| js/audio.js | 46555 |
+| js/audio.js | 48807 |
 | js/base.js | 16755 |
 | js/class.js | 2834 |
 | js/controls.js | 7551 |
@@ -580,7 +821,7 @@ por `python3 tools/verify_refs.py` (zero quebradas).
 | kompy/lib/impact/input.js | 6427 |
 | kompy/lib/impact/loader.js | 2102 |
 | kompy/lib/impact/map.js | 824 |
-| kompy/lib/impact/sound.js | 7187 |
+| kompy/lib/impact/sound.js | 7354 |
 | kompy/lib/impact/system.js | 3218 |
 | kompy/lib/impact/timer.js | 1231 |
 | kompy/media/04b03.font.png | 3508 |
@@ -773,7 +1014,7 @@ por `python3 tools/verify_refs.py` (zero quebradas).
 | ringtones/base.css | 660 |
 | ringtones/devices.css | 598 |
 | ringtones/ringtones-view.js | 5027 |
-| shim.js | 41853 |
+| shim.js | 66530 |
 | soundboard/audio/MainMenu_Soundboard01.mp3 | 24057 |
 | soundboard/audio/MainMenu_soundboard_Promotion10.mp3 | 52061 |
 | soundboard/audio/Soundboard04_lookWhosTalking.mp3 | 29491 |
@@ -876,7 +1117,7 @@ por `python3 tools/verify_refs.py` (zero quebradas).
 | soundboard/images/sb_lsp.png | 3918 |
 | soundboard/images/sb_marceline.png | 11385 |
 | soundboard/soundboard-view.js | 13178 |
-| sw.js | 2295 |
+| sw.js | 2384 |
 | tools/verify_refs.py | 5614 |
 | wallpaper/audio/MainMenu_Wallpapers01.mp3 | 27401 |
 | wallpaper/audio/Wallpapers02_putThemOnYourScreen.mp3 | 30745 |
@@ -916,5 +1157,5 @@ por `python3 tools/verify_refs.py` (zero quebradas).
 | wallpaper/images/wallpaper/wallpaper_14.jpg | 122768 |
 | wallpaper/images/wallpaper/wallpaper_15.jpg | 160420 |
 | wallpaper/wallpaper-view.js | 11316 |
-| web.css | 11405 |
+| web.css | 12612 |
 | wendy.ttf | 10480 |

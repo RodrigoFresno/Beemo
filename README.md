@@ -180,3 +180,34 @@ tela traduzidos (menu, Desfile da Conversa com timings remedidos, Caixa de
 Vozes com 93 rótulos, título do Parade redesenhado). Marcador na tela
 inicial: `v5 · tudo desbloqueado · dublado em português`. Cache
 `beemo-v5`. Detalhes, receitas de voz e testes: `../beemo/DUBLAGEM.md`.
+
+## v8 — Select troca só a voz + voz confiável
+
+O **primeiro Select** (azul alongado da esquerda, embaixo da faceplate,
+antes decorativo) virou a chave da dublagem: **aceso azul-claro =
+dublado em português** (padrão), **apagado = voz original em inglês**.
+Textos da tela ficam sempre em português — a chave troca só a voz.
+Estado persistido no storage seguro (`BMO_dublado`); trocar para a
+fala atual e a próxima já sai no idioma escolhido, sem reiniciar.
+Feedback com os cliques originais: `uiconfirm` ao ligar, `uicancel`
+ao desligar. Hotspot medido na `faceplate_detached.png` (azul
+x134–245, y999–1014 em 768×1136 → container x67–122,5, y499,5–507),
+área de toque x57–133, y490–524, um toque só com anti clique-fantasma;
+desce junto com a faceplate no Music.
+
+Áudios: falas dubladas pt-BR nos caminhos originais (238 arquivos);
+inglês original em `en/<mesmo caminho>` no pacote lite e, no pacote
+texto publicado, em chunks `assets-en-0..3.js` **fora do precache**,
+baixados só no primeiro desligamento e depois guardados no cache
+runtime do service worker. Reações, música, efeitos e cliques são
+únicos, sem duplicar. Hashes conferidos contra os dublados atuais e
+o backup pré-dublagem.
+
+Voz intermitente consertada: fala/clique nunca é descartado em
+silêncio — sem `loaded`, entra em fila e o preload é disparado;
+`play()` rejeitado retenta em intervalos curtos e no próximo
+toque/gesto até timeout generoso (45s); unlock em lotes de 4 por
+gesto (cliques > falas > resto) em vez de dezenas simultâneas;
+preload de módulo carrega intro/UI primeiro. `<audio>` nativo
+desbloqueado sem mute no gesto, sem AudioContext no caminho de
+playback. Cache `beemo-v8`, **sem marcador de versão visível**.

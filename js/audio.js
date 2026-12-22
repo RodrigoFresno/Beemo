@@ -889,6 +889,18 @@
 					names.push(clipname);
 				}
 
+				/* Prioridade: fala de intro e cliques de UI carregam
+				   primeiro — são o primeiro som do módulo; o resto
+				   (notas, efeitos) vem depois, sem mudar o conjunto. */
+				names.sort(function (a, b) {
+					var rank = function (n) {
+						if (/^ui(select|confirm|cancel)$/.test(n)) { return 0; }
+						if (/(^|_)intro/.test(n)) { return 1; }
+						return 2;
+					};
+					return rank(a) - rank(b);
+				});
+
 				var done = 0, next = 0, finished = false;
 				var finishOne = function () {
 					done++;
@@ -1009,13 +1021,17 @@
 						}
 					};
 
-				if (!clip.loaded) {
+				if (!clip) {
 					if (callback) {
 						callback();
 					}
 
 					return;
 				}
+				/* Mesmo sem loaded: cancela play em fila no shim. */
+				clip._queuedPlay = false;
+				clip._queuedLoop = false;
+				clip._playToken = (clip._playToken || 0) + 1;
 
 				LowLatencyAudio.unload(name, onunload, function () {
 					console.log('Clip unload FAIL: ' + name);
@@ -1025,7 +1041,8 @@
 			}, // unload()
 
 			play: function (name) {
-				var clip = this.clips[name];
+				var clip = this.clips[name],
+					self = this;
 
 				// Follow alias
 				if (typeof clip == 'string') {
@@ -1036,29 +1053,67 @@
 					}
 				}
 
-				if (!clip || !clip.loaded) {
+				if (!clip) {
 					return;
 				}
 
-				if (!clip.fx && clip.group && this.lastPlayedByGroup[clip.group] && this.clips[this.lastPlayedByGroup[clip.group]].group == clip.group) {
-					LowLatencyAudio.stop(this.lastPlayedByGroup[clip.group]);
+				var doPlay = function () {
+					if (!clip.fx && clip.group && self.lastPlayedByGroup[clip.group] && self.clips[self.lastPlayedByGroup[clip.group]].group == clip.group) {
+						LowLatencyAudio.stop(self.lastPlayedByGroup[clip.group]);
+					}
+
+					// Short clips that might get played while they are already playing sound better if they are stopped before the duplicate play call (for example, the notes and drums in Music)
+					if (clip.prestop) {
+						LowLatencyAudio.stop(name);
+					}
+
+					LowLatencyAudio.play(name);
+					self.lastPlayed = name;
+
+					if (clip.group) {
+						self.lastPlayedByGroup[clip.group] = name;
+					}
+				};
+
+				if (clip.loaded) {
+					doPlay();
+					return;
 				}
 
-				// Short clips that might get played while they are already playing sound better if they are stopped before the duplicate play call (for example, the notes and drums in Music)
-				if (clip.prestop) {
-					LowLatencyAudio.stop(name);
+				/* Não carregou ainda (preload lento/watchdog do módulo):
+				   fala e clique de UI NUNCA são descartados — entram em
+				   fila, o preload é disparado e o play acontece quando
+				   carregar (o shim ainda retenta play rejeitado). Se a
+				   voz trocar no meio, a fala velha é cancelada. Efeito/
+				   nota/reação mantém o comportamento original (dispara
+				   o preload pra próxima vez, sem tocar atrasado). */
+				var voice = window.BeemoWeb && BeemoWeb.voice;
+				var reliable = voice ? voice.isReliablePath(clip.path) : false;
+				if (!reliable) {
+					this.preload(name);
+					return;
 				}
-
-				LowLatencyAudio.play(name);
-				this.lastPlayed = name;
-
-				if (clip.group) {
-					this.lastPlayedByGroup[clip.group] = name;
+				if (clip._queuedPlay) {
+					return;
 				}
+				clip._queuedPlay = true;
+				var generation = voice ? voice.generation : 0;
+				var token = clip._playToken = (clip._playToken || 0) + 1;
+				this.preload(name, function () {
+					if (clip._playToken !== token) {
+						return; /* stop/unload cancelou a fila */
+					}
+					clip._queuedPlay = false;
+					if (voice && voice.generation !== generation) {
+						return;
+					}
+					doPlay();
+				});
 			}, // play()
 
 			loop: function (name) {
-				var clip = this.clips[name];
+				var clip = this.clips[name],
+					self = this;
 
 				// Follow alias
 				if (typeof clip == 'string') {
@@ -1069,12 +1124,27 @@
 					}
 				}
 
-				if (!clip || !clip.loaded || clip.fx) {
+				if (!clip || clip.fx) {
 					return;
 				}
 
-				LowLatencyAudio.loop(name);
-			}, // play()
+				if (clip.loaded) {
+					LowLatencyAudio.loop(name);
+					return;
+				}
+				if (clip._queuedLoop) {
+					return;
+				}
+				clip._queuedLoop = true;
+				var token = clip._playToken = (clip._playToken || 0) + 1;
+				this.preload(name, function () {
+					if (clip._playToken !== token) {
+						return;
+					}
+					clip._queuedLoop = false;
+					LowLatencyAudio.loop(name);
+				});
+			}, // loop()
 
 			stop: function (name) {
 				var clip = this.clips[name];
@@ -1088,10 +1158,14 @@
 					}
 				}
 
-				if (!clip || !clip.loaded || clip.fx) {
+				if (!clip || clip.fx) {
 					return;
 				}
 
+				/* Mesmo sem loaded: cancela play/loop em fila. */
+				clip._queuedPlay = false;
+				clip._queuedLoop = false;
+				clip._playToken = (clip._playToken || 0) + 1;
 				LowLatencyAudio.stop(name);
 			} // stop()
 		});

@@ -3,13 +3,13 @@
    reused as-is; this file provides everything Cordova/PhoneGap used to
    provide (LowLatencyAudio, MicLevel, camera, notifications, IAP, ...)
    using plain web APIs, plus the fullscreen scaling for modern iPhones.
-   v6: all playback through native <audio> elements unlocked unmuted
-   in the tap gesture (WebAudio route was silent on iPhone). */
+   v8: Select troca só a voz (dublado pt-BR / inglês original, textos
+   sempre pt-BR); playback confiável com fila/retry e unlock em lotes. */
 (function () {
 	'use strict';
 
 	var BeemoWeb = window.BeemoWeb = {
-		version: 'v6',
+		version: 'v8',
 		scale: 1,
 		standalone: false,
 		physH: 0,
@@ -233,7 +233,7 @@
 		return 'downloaded';
 	}
 	function shareOrDownloadFile(path, filename, title) {
-		return fetch(path)
+		return fetch(voicePath(path))
 			.then(function (r) { if (!r.ok) { throw new Error('fetch ' + r.status); } return r.blob(); })
 			.then(function (blob) { return shareOrDownloadBlob(blob, filename, title); });
 	}
@@ -284,17 +284,304 @@
 	}
 	BeemoWeb.audioContext = ensureCtx;
 
-	var clips = {}; /* id -> {path, voices, pool:[audio], next:0, ready:Promise} */
+	/* ------------------------------------------------------------------ */
+	/* Voz: dublagem pt-BR liga/desliga no primeiro Select (o azul        */
+	/* alongado da esquerda, embaixo da faceplate). Ligado = falas        */
+	/* dubladas nos caminhos originais; desligado = falas originais em    */
+	/* inglês em en/<mesmo caminho> (lite/Space: arquivos reais; pacote   */
+	/* texto: chunks assets-en-*.js baixados só no primeiro              */
+	/* desligamento, fora do precache). Reações/música/efeitos/cliques    */
+	/* são únicos e nunca duplicam. Textos da tela NÃO mudam: sempre      */
+	/* pt-BR, a chave troca só a voz. Padrão: dublado ligado; estado      */
+	/* persistido no storage seguro do shim (BMO_dublado). Feedback:      */
+	/* uiconfirm (menu_select) ao ligar, uicancel (menu_cancel) ao        */
+	/* desligar — cliques originais, pelo mesmo caminho confiável.        */
+	/* ------------------------------------------------------------------ */
+	var SPEECH_PATHS = {
+		'alarms/audio/Alarms01.mp3': 1,
+		'alarms/audio/alarm_LSP.mp3': 1,
+		'alarms/audio/alarm_adventuretime.mp3': 1,
+		'alarms/audio/alarm_beemo.mp3': 1,
+		'alarms/audio/alarm_bus.mp3': 1,
+		'alarms/audio/alarm_class.mp3': 1,
+		'alarms/audio/alarm_generic.mp3': 1,
+		'alarms/audio/alarm_iceking.mp3': 1,
+		'alarms/audio/alarm_lesson.mp3': 1,
+		'alarms/audio/alarm_lunchtime.mp3': 1,
+		'alarms/audio/alarm_practise.mp3': 1,
+		'alarms/audio/alarm_princessbubblegum.mp3': 1,
+		'alarms/audio/alarm_snack.mp3': 1,
+		'alarms/audio/alarm_wake.mp3': 1,
+		'audio/games/General_Games01_whoWantsToPlayVideoGames.mp3': 1,
+		'audio/games/General_Games02_madeThisJustForYou.mp3': 1,
+		'audio/games/General_Games11_thatWasAWESOME.mp3': 1,
+		'audio/games/General_Games29_PONEAGE.mp3': 1,
+		'audio/games/Player_Lose01_iWin.mp3': 1,
+		'audio/games/Player_Lose02_beemoWins.mp3': 1,
+		'audio/games/Player_Lose03_bowToSensei.mp3': 1,
+		'audio/games/Player_Lose04_BeemoNo_1.mp3': 1,
+		'audio/games/Player_Lose05_TotalDomination.mp3': 1,
+		'audio/games/Player_Lose06_betterLuckNextTime.mp3': 1,
+		'audio/games/Player_Lose09_GAMEOVER.mp3': 1,
+		'audio/games/Player_Win01_defeated_notDeleted.mp3': 1,
+		'audio/games/Player_Win02_youWin.mp3': 1,
+		'audio/games/Player_Win03_player1No1.mp3': 1,
+		'audio/games/Player_Win04_NiceJob.mp3': 1,
+		'audio/games/Player_Win05_youWonIt.mp3': 1,
+		'audio/games/Player_Win06_congratulations.mp3': 1,
+		'audio/games/Player_Win07_VICTORY.mp3': 1,
+		'audio/games/Player_Win09_DoYouWantToPLayAgain.mp3': 1,
+		'audio/help/HELP_App_Instructions04_d_pad.mp3': 1,
+		'audio/help/HELP_App_Instructions05_select_btn.mp3': 1,
+		'audio/help/HELP_App_Instructions06_mainMenu_btn.mp3': 1,
+		'audio/help/HELP_App_push_triangle_Btn.mp3': 1,
+		'audio/help/HELP_Other29_touch_menu_items_alt.mp3': 1,
+		'audio/intro/HELP_App_Instructions02_touchMenu_items.mp3': 1,
+		'audio/intro/Intro02_Hello_ItsMeBEEMO.mp3': 1,
+		'audio/reactions/Game_Select09_Lets_Play.mp3': 1,
+		'audio/reactions/Intro01_HELLO_there.mp3': 1,
+		'audio/reactions/Intro06_Its_beemo_Time.mp3': 1,
+		'audio/reactions/Poke05_MyFace.mp3': 1,
+		'audio/reactions/Poke06_BeGentle.mp3': 1,
+		'audio/reactions/Poke07_knockItOff.mp3': 1,
+		'audio/reactions/Poke08_whyAreYouPoking.mp3': 1,
+		'audio/reactions/Shake04_thatWasFun.mp3': 1,
+		'audio/reactions/Shake05_DancingMachine.mp3': 1,
+		'audio/reactions/Shake06_dontShakeMeTooHard.mp3': 1,
+		'audio/reactions/Shake07_easyOnTheMerch.mp3': 1,
+		'audio/reactions/Shake09_pleaseStopShakingBeemo.mp3': 1,
+		'audio/reactions/Tickle01_ThatTickles1.mp3': 1,
+		'audio/reactions/Tickle01_ThatTickles2.mp3': 1,
+		'audio/reactions/Tickle05_cutThatOut.mp3': 1,
+		'audio/reactions/Tickle06_tooMuchTickling.mp3': 1,
+		'camera/audio/Camera01_camera.mp3': 1,
+		'camera/audio/Camera02_beemoIsCamera.mp3': 1,
+		'camera/audio/Camera05_beemoCam.mp3': 1,
+		'football/audio/Game_Select03_proFootball1861.mp3': 1,
+		'football/audio/Game_Select04_profootball_alt2.mp3': 1,
+		'football/audio/Game_Select05_proFootball_alt1.mp3': 1,
+		'help/audio/Other03_word.mp3': 1,
+		'help/audio/Other18_makeAChoice.mp3': 1,
+		'help/audio/Other19_touchYourChoice.mp3': 1,
+		'kompy/audio/Game_Select01_KompiesKastle.mp3': 1,
+		'kompy/audio/General_Games04_kompiesKastle_alt1.mp3': 1,
+		'music/audio/Music01_MUSIC.mp3': 1,
+		'music/audio/Music02_MakeMusicWithCircuitBoard.mp3': 1,
+		'music/audio/Music04_Like8bit.mp3': 1,
+		'music/audio/Music05_danceParty.mp3': 1,
+		'music/audio/Music06_thatOneTickled.mp3': 1,
+		'music/audio/Music07_soundsGood.mp3': 1,
+		'music/audio/Music10_chipTunes.mp3': 1,
+		'music/audio/Music11_bendCircuits.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored02.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored04.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored05.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored06.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored07.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored08.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored09.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored10.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored11.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored12.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored13.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored15.mp3': 1,
+		'parade/audio/Conversation_Parade_Bored16.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested01.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested02.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested03.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested04.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested07.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested08.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested09.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested10.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested11.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested12.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested13.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested14.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested15.mp3': 1,
+		'parade/audio/Conversation_Parade_Interested16.mp3': 1,
+		'parade/audio/Conversation_Parade_Random01.mp3': 1,
+		'parade/audio/Conversation_Parade_Random03.mp3': 1,
+		'parade/audio/Conversation_Parade_Sleep01.mp3': 1,
+		'parade/audio/Conversation_Parade_Sleep02.mp3': 1,
+		'parade/audio/Conversation_Parade_Sleep03.mp3': 1,
+		'parade/audio/Conversation_Parade_Sleep04.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters01.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters02.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters03.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters04.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters05.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters06.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters07.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters08.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters09.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters10.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters11.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters12.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters13.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters14.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters15.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters16.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters17.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters18.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters19.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters20.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters21.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters22.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters23.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters24.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters25.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters26.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters27.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters28.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters29.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters30.mp3': 1,
+		'parade/audio/Conversation_Parade_Starters31.mp3': 1,
+		'parade/audio/Conversation_Parade_Wake01.mp3': 1,
+		'parade/audio/Conversation_Parade_Wake02.mp3': 1,
+		'parade/audio/Conversation_Parade_Wake03.mp3': 1,
+		'parade/audio/Conversation_Parade_Wake04.mp3': 1,
+		'parade/audio/Game_Select07_ConversationParade.mp3': 1,
+		'parade/audio/Game_Select08_conversationParade_alt.mp3': 1,
+		'ringtones/audio/CheckPlease_FINAL.mp3': 1,
+		'ringtones/audio/DramaBomb_FINAL.mp3': 1,
+		'ringtones/audio/Finn_PartyStarted_FINAL.mp3': 1,
+		'ringtones/audio/HeyGirlHeyGirl_FINAL.mp3': 1,
+		'ringtones/audio/PunchaYoBuns_FINAL.mp3': 1,
+		'ringtones/audio/Ringtones01_ringtones.mp3': 1,
+		'ringtones/audio/Ringtones02_ringRingRing.mp3': 1,
+		'soundboard/audio/MainMenu_Soundboard01.mp3': 1,
+		'soundboard/audio/MainMenu_soundboard_Promotion10.mp3': 1,
+		'soundboard/audio/Soundboard04_lookWhosTalking.mp3': 1,
+		'soundboard/audio/bmo/Camera13.mp3': 1,
+		'soundboard/audio/bmo/General_Games01.mp3': 1,
+		'soundboard/audio/bmo/Intro06.mp3': 1,
+		'soundboard/audio/bmo/Music05.mp3': 1,
+		'soundboard/audio/bmo/Player_Win06.mp3': 1,
+		'soundboard/audio/bmo/Shake05.mp3': 1,
+		'soundboard/audio/bubblegum/12_ThatWasAwesome.mp3': 1,
+		'soundboard/audio/bubblegum/13_WhatHaveYouDone.mp3': 1,
+		'soundboard/audio/bubblegum/14_WhatTheHey.mp3': 1,
+		'soundboard/audio/bubblegum/15_WhatWasPoint.mp3': 1,
+		'soundboard/audio/bubblegum/16_YouGuysBest.mp3': 1,
+		'soundboard/audio/bubblegum/1_AthenasIn.mp3': 1,
+		'soundboard/audio/bubblegum/2_AwFudge.mp3': 1,
+		'soundboard/audio/bubblegum/3_Awesome.mp3': 1,
+		'soundboard/audio/bubblegum/4_BeCareful.mp3': 1,
+		'soundboard/audio/bubblegum/5_CheckPlease.mp3': 1,
+		'soundboard/audio/bubblegum/6_ILovePink.mp3': 1,
+		'soundboard/audio/bubblegum/7_LookOut.mp3': 1,
+		'soundboard/audio/bubblegum/8_MySpaghetti.mp3': 1,
+		'soundboard/audio/bubblegum/9_NoHardFeelings.mp3': 1,
+		'soundboard/audio/finn/10_ReleaseFinnBomb.mp3': 1,
+		'soundboard/audio/finn/11_SeeYouNightosphere.mp3': 1,
+		'soundboard/audio/finn/12_Skadow.mp3': 1,
+		'soundboard/audio/finn/13_SoProtected.mp3': 1,
+		'soundboard/audio/finn/14_SuperGood.mp3': 1,
+		'soundboard/audio/finn/15_ThankYouPB.mp3': 1,
+		'soundboard/audio/finn/16_ThatsGross.mp3': 1,
+		'soundboard/audio/finn/18_YayKnights.mp3': 1,
+		'soundboard/audio/finn/1_Bam.mp3': 1,
+		'soundboard/audio/finn/2_ComeOverHere.mp3': 1,
+		'soundboard/audio/finn/3_Diggy.mp3': 1,
+		'soundboard/audio/finn/5_ItsVampire.mp3': 1,
+		'soundboard/audio/finn/6_MathThis.mp3': 1,
+		'soundboard/audio/finn/7_NoOneFlicks.mp3': 1,
+		'soundboard/audio/finn/8_OhGlobMan.mp3': 1,
+		'soundboard/audio/finn/9_PooBrain.mp3': 1,
+		'soundboard/audio/iceking/10_SoiledTunic.mp3': 1,
+		'soundboard/audio/iceking/11_StillNotHappy.mp3': 1,
+		'soundboard/audio/iceking/12_WantHappy.mp3': 1,
+		'soundboard/audio/iceking/1_BeautifulPrincess.mp3': 1,
+		'soundboard/audio/iceking/3_IceKingFine.mp3': 1,
+		'soundboard/audio/iceking/4_IsSomeone.mp3': 1,
+		'soundboard/audio/iceking/5_NeverTakeAlive.mp3': 1,
+		'soundboard/audio/iceking/7_RaisedFrostyDander.mp3': 1,
+		'soundboard/audio/iceking/9_Smooth.mp3': 1,
+		'soundboard/audio/jake/10_ThisHorseWhack.mp3': 1,
+		'soundboard/audio/jake/11_TossJakesploder.mp3': 1,
+		'soundboard/audio/jake/12_WhatABumbleberry.mp3': 1,
+		'soundboard/audio/jake/1_CheckPlease.mp3': 1,
+		'soundboard/audio/jake/2_DieUnholy.mp3': 1,
+		'soundboard/audio/jake/3_FinnJakeStyle.mp3': 1,
+		'soundboard/audio/jake/4_OhMyGrod.mp3': 1,
+		'soundboard/audio/jake/5_Romance.mp3': 1,
+		'soundboard/audio/jake/6_ScaresFilling.mp3': 1,
+		'soundboard/audio/jake/7_Skadow.mp3': 1,
+		'soundboard/audio/jake/8_Suspense.mp3': 1,
+		'soundboard/audio/jake/9_TakeBath.mp3': 1,
+		'soundboard/audio/lsp/10_WhatTheLump.mp3': 1,
+		'soundboard/audio/lsp/11_WhatTheStuff.mp3': 1,
+		'soundboard/audio/lsp/12_WhyDoThat.mp3': 1,
+		'soundboard/audio/lsp/1_DramaBomb.mp3': 1,
+		'soundboard/audio/lsp/2_GetTouchFeelings.mp3': 1,
+		'soundboard/audio/lsp/3_HeyImHere.mp3': 1,
+		'soundboard/audio/lsp/4_LookHot.mp3': 1,
+		'soundboard/audio/lsp/5_OhMyGlob.mp3': 1,
+		'soundboard/audio/lsp/6_OhYeah.mp3': 1,
+		'soundboard/audio/lsp/7_Smooth.mp3': 1,
+		'soundboard/audio/lsp/8_ThisBod.mp3': 1,
+		'soundboard/audio/lsp/9_TimeLife.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_01.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_02.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_03.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_04.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_05.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_06.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_07.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_08.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_09.mp3': 1,
+		'soundboard/audio/marceline/MarcieAudio_10.mp3': 1,
+		'wallpaper/audio/MainMenu_Wallpapers01.mp3': 1,
+		'wallpaper/audio/Wallpapers02_putThemOnYourScreen.mp3': 1,
+		'wallpaper/audio/Wallpapers03_paperAllOverYourWall.mp3': 1,
+		'wallpaper/audio/Wallpapers04_specialWallpapers.mp3': 1
+	};
+	var UI_PATHS = {
+		'audio/ui/menu_select.mp3': 'uiconfirm',
+		'audio/ui/menu_select2.mp3': 'uiselect',
+		'audio/ui/menu_cancel.mp3': 'uicancel'
+	};
+	function voiceStorage() {
+		return window.BeemoStorage || window.__bmoStorage || null;
+	}
+	var dubbed = true;
+	try {
+		var savedDub = voiceStorage() && voiceStorage().getItem('BMO_dublado');
+		if (savedDub === 'false' || savedDub === '0') { dubbed = false; }
+	} catch (e) { dubbed = true; }
+	function isSpeechPath(path) { return !!SPEECH_PATHS[path]; }
+	function isReliablePath(path) { return isSpeechPath(path) || !!UI_PATHS[path]; }
+	function voicePath(path) {
+		return (!dubbed && isSpeechPath(path)) ? 'en/' + path : path;
+	}
+	var englishPromise = null;
+	function ensureEnglish() {
+		if (dubbed) { return Promise.resolve(); }
+		if (window.BeemoLoadEnglishAssets) {
+			if (!englishPromise) {
+				englishPromise = window.BeemoLoadEnglishAssets().catch(function (err) {
+					englishPromise = null; /* próxima tentativa baixa de novo */
+					throw err;
+				});
+			}
+			return englishPromise;
+		}
+		return Promise.resolve(); /* lite/Space: en/ são arquivos reais */
+	}
+
+	var clips = {}; /* id -> entry {canonical, path, voices, pool, pending...} */
 	var extraAudio = []; /* native elements owned elsewhere (Kompy) */
-	BeemoWeb.registerAudio = function (el) {
+	window.BeemoWeb.registerAudio = function (el) {
 		if (el && extraAudio.indexOf(el) < 0) {
 			el.muted = false; el.volume = 1;
 			el._beemoUnlocked = false; el._beemoPlaying = false;
+			el._beemoPriority = 3;
 			extraAudio.push(el);
 		}
 	};
 
-	function makeElement(path) {
+	function makeElement(path, priority) {
 		var el = document.createElement('audio');
 		el.preload = 'auto';
 		el.playsInline = true;
@@ -303,6 +590,7 @@
 		el.src = path;
 		el._beemoUnlocked = false;
 		el._beemoPlaying = false;
+		el._beemoPriority = priority;
 		el.addEventListener('ended', function () { el._beemoPlaying = false; });
 		el.addEventListener('pause', function () {
 			if (!el._beemoUnlocking) { el._beemoPlaying = false; }
@@ -310,129 +598,387 @@
 		return el;
 	}
 
-	/* Unlock every pooled element UNMUTED inside the tap gesture:     */
-	/* play() then immediately pause+rewind, unless the app actually   */
-	/* wants that element playing. Elements created after the first    */
-	/* gesture get unlocked on the next tap, and their first real      */
-	/* play() normally happens inside a tap handler anyway.            */
-	function unlockAudio() {
-		var all = extraAudio.slice();
-		Object.keys(clips).forEach(function (id) {
-			clips[id].pool.forEach(function (el) { all.push(el); });
-		});
-		all.forEach(function (el) {
-				if (el._beemoUnlocked || el._beemoPlaying || el._beemoUnlocking) { return; }
-				el._beemoUnlocking = true;
-				el.muted = false;
-				el.volume = 1;
-				var p;
-				try { p = el.play(); } catch (e) { el._beemoUnlocking = false; return; }
-				var done = function (ok) {
-					el._beemoUnlocking = false;
-					if (ok) { el._beemoUnlocked = true; }
-					if (!el._beemoPlaying) {
-						try { el.pause(); el.currentTime = 0; } catch (e) {}
-					}
-				};
-				if (p && p.then) { p.then(function () { done(true); }, function () { done(false); }); }
-				else { done(true); }
-		});
-	}
-	/* Every tap/click/key is a chance to unlock (passive, never       */
-	/* preventDefault, never synthesizes clicks: no ghost taps). The   */
-	/* first gesture also asks motion permission (iOS gesture rule).   */
-	var gestureDone = false;
-	function onGesture() {
-		unlockAudio();
-		if (!gestureDone) {
-			gestureDone = true;
-			requestMotionPermission();
+	/* Playback confiável: fala/clique nunca é descartado em silêncio.   */
+	/* Se o clipe ainda não carregou (preload lento, watchdog do módulo, */
+	/* chunks de inglês baixando) ou o play() é rejeitado (pool criado   */
+	/* depois do gesto, iOS), o pedido entra em fila por clipe e         */
+	/* retenta em intervalos curtos e imediatamente no próximo           */
+	/* toque/gesto, até um timeout generoso. stop()/unload()/troca de    */
+	/* voz cancelam a fila (generation), então nada velho toca depois.   */
+	var RETRY_DELAYS = [300, 600, 1200, 2400, 4000];
+	function clearPending(entry) {
+		if (entry.pending && entry.pending.timer) {
+			clearTimeout(entry.pending.timer);
 		}
+		entry.pending = null;
 	}
-	document.addEventListener('touchend', onGesture, { passive: true });
-	document.addEventListener('pointerup', onGesture, { passive: true });
-	document.addEventListener('click', onGesture, { passive: true });
-	document.addEventListener('keydown', onGesture, false);
-
-	function loadClip(id, path, voices) {
-		var entry = clips[id];
-		if (entry && entry.path === path) { return entry.ready; }
-		if (entry) { stopEntry(entry); }
-		var count = Math.min(4, Math.max(1, voices || 1));
-		entry = clips[id] = {
-			path: path,
-			voices: count,
-			pool: [],
-			next: 0,
-			ready: null
-		};
-		for (var i = 0; i < count; i++) { entry.pool.push(makeElement(path)); }
-		/* Ready when the first element can play; a load error fails    */
-		/* the preload (same contract as before), but a slow network    */
-		/* must not hang the app: after 8s resolve anyway, the element  */
-		/* can still start playing when tapped.                         */
-		entry.ready = new Promise(function (resolve, reject) {
-			var first = entry.pool[0];
-			var settled = false;
-			var timer = setTimeout(function () {
-				if (!settled) { settled = true; cleanup(); resolve(entry); }
-			}, 8000);
-			function cleanup() {
-				clearTimeout(timer);
-				first.removeEventListener('canplaythrough', ok);
-				first.removeEventListener('loadeddata', ok);
-				first.removeEventListener('error', bad);
-			}
-			function ok() { if (!settled) { settled = true; cleanup(); resolve(entry); } }
-			function bad() {
-				if (!settled) {
-					settled = true; cleanup();
-					reject(new Error('audio load ' + path));
-				}
-			}
-			first.addEventListener('canplaythrough', ok);
-			first.addEventListener('loadeddata', ok);
-			first.addEventListener('error', bad);
-			entry.pool.forEach(function (el) { try { el.load(); } catch (e) {} });
-			if (first.readyState >= 2) { ok(); }
-		});
-		return entry.ready;
-	}
-
 	function stopEntry(entry) {
 		if (!entry) { return; }
+		entry.generation++;
+		clearPending(entry);
 		entry.pool.forEach(function (el) {
 			el._beemoPlaying = false;
 			el.loop = false;
 			try { el.pause(); el.currentTime = 0; } catch (e) {}
 		});
 	}
-
-	function startEntry(entry, loop) {
-		if (!entry || !entry.pool.length) { return; }
+	function scheduleRetry(entry) {
+		var pending = entry.pending;
+		if (!pending || pending.timer) { return; }
+		if (Date.now() > pending.deadline) {
+			if (window.console && console.log) {
+				console.log('Beemo voz: desistindo de ' + entry.id +
+					' após timeout generoso sem conseguir tocar');
+			}
+			clearPending(entry);
+			return;
+		}
+		var delay = RETRY_DELAYS[Math.min(pending.attempts, RETRY_DELAYS.length - 1)];
+		pending.timer = setTimeout(function () {
+			pending.timer = null;
+			attemptPlay(entry);
+		}, delay);
+	}
+	function attemptPlay(entry) {
+		var pending = entry.pending;
+		if (!pending || pending.generation !== entry.generation) { return; }
+		if (Date.now() > pending.deadline) { scheduleRetry(entry); return; }
+		if (!entry.pool.length || entry.failed) {
+			/* Ainda carregando (ex.: chunks de inglês): espera o load
+			   e tenta de novo; erro de load entra no retry normal. */
+			if (pending.waitingLoad) { return; }
+			pending.waitingLoad = true;
+			loadClip(entry.id, entry.canonical, entry.voices).then(function () {
+				pending.waitingLoad = false;
+				attemptPlay(entry);
+			}, function () {
+				pending.waitingLoad = false;
+				pending.attempts++;
+				scheduleRetry(entry);
+			});
+			return;
+		}
 		/* Prefer a paused element; steal round-robin when all busy. */
 		var el = null;
 		for (var i = 0; i < entry.pool.length; i++) {
 			var cand = entry.pool[(entry.next + i) % entry.pool.length];
-			if (!cand._beemoPlaying) { el = cand; entry.next = (entry.next + i + 1) % entry.pool.length; break; }
+			if (!cand._beemoPlaying) {
+				el = cand;
+				entry.next = (entry.next + i + 1) % entry.pool.length;
+				break;
+			}
 		}
 		if (!el) {
 			el = entry.pool[entry.next % entry.pool.length];
 			entry.next = (entry.next + 1) % entry.pool.length;
 		}
-		el.loop = !!loop;
+		el.loop = !!pending.loop;
 		el.muted = false;
 		el.volume = 1;
 		el._beemoPlaying = true;
 		try { el.currentTime = 0; } catch (e) {}
 		var p;
-		try { p = el.play(); } catch (e) { el._beemoPlaying = false; return; }
+		try { p = el.play(); } catch (e) {
+			el._beemoPlaying = false;
+			pending.attempts++;
+			scheduleRetry(entry);
+			return;
+		}
 		if (p && p.then) {
-			p.then(function () { el._beemoUnlocked = true; },
-				function () { el._beemoPlaying = false; });
+			p.then(function () {
+				el._beemoUnlocked = true;
+				if (entry.pending === pending) { clearPending(entry); }
+			}, function () {
+				el._beemoPlaying = false;
+				el._beemoUnlocked = false;
+				if (entry.pending === pending) {
+					pending.attempts++;
+					scheduleRetry(entry);
+				}
+			});
 		} else {
 			el._beemoUnlocked = true;
+			clearPending(entry);
 		}
+	}
+	function requestPlay(id, loop) {
+		var entry = clips[id];
+		if (!entry) { return; }
+		/* Voz trocou depois do preload: recarrega na fonte nova e a
+		   próxima fala já sai no idioma escolhido, sem reiniciar. */
+		if (entry.path !== voicePath(entry.canonical)) {
+			loadClip(id, entry.canonical, entry.voices);
+			entry = clips[id];
+		}
+		if (loop && entry.pool.some(function (el) {
+			return el._beemoPlaying && el.loop;
+		})) { return; }
+		clearPending(entry);
+		entry.pending = {
+			loop: !!loop,
+			generation: entry.generation,
+			attempts: 0,
+			timer: null,
+			waitingLoad: false,
+			deadline: Date.now() + (entry.reliable ? 45000 : 15000)
+		};
+		attemptPlay(entry);
+	}
+	function retryPending() {
+		Object.keys(clips).forEach(function (id) {
+			var entry = clips[id];
+			if (!entry.pending) { return; }
+			if (entry.pending.timer) {
+				clearTimeout(entry.pending.timer);
+				entry.pending.timer = null;
+			}
+			/* Gesto novo = nova chance de verdade; estende o prazo. */
+			entry.pending.deadline = Date.now() +
+				(entry.reliable ? 45000 : 15000);
+			attemptPlay(entry);
+		});
+	}
+
+	/* Unlock UNMUTED dentro do gesto, em lotes pequenos (máx. 4 por    */
+	/* gesto, cliques > falas > resto): dezenas de play() simultâneos    */
+	/* faziam o iOS rejeitar parte e a voz sumia de forma intermitente.  */
+	/* Os próximos toques continuam o lote; play real pendente retenta   */
+	/* antes de qualquer unlock decorativo.                              */
+	var UNLOCK_BATCH = 4;
+	function unlockAudio() {
+		retryPending();
+		var candidates = extraAudio.slice();
+		Object.keys(clips).forEach(function (id) {
+			clips[id].pool.forEach(function (el) { candidates.push(el); });
+		});
+		candidates = candidates.filter(function (el) {
+			return !el._beemoUnlocked && !el._beemoPlaying && !el._beemoUnlocking;
+		});
+		candidates.sort(function (a, b) {
+			return (a._beemoPriority || 3) - (b._beemoPriority || 3);
+		});
+		candidates.slice(0, UNLOCK_BATCH).forEach(function (el) {
+			el._beemoUnlocking = true;
+			el.muted = false;
+			el.volume = 1;
+			var p;
+			try { p = el.play(); } catch (e) { el._beemoUnlocking = false; return; }
+			var done = function (ok) {
+				el._beemoUnlocking = false;
+				if (ok) { el._beemoUnlocked = true; }
+				if (!el._beemoPlaying) {
+					try { el.pause(); el.currentTime = 0; } catch (e) {}
+				}
+			};
+			if (p && p.then) {
+				p.then(function () { done(true); }, function () { done(false); });
+			} else { done(true); }
+		});
+	}
+	/* Every tap/click/key is a chance to unlock + retry (passive,      */
+	/* never preventDefault, never synthesizes clicks: no ghost taps).  */
+	var gestureDone = false;
+	function onGesture() {
+		unlockAudio();
+		if (!gestureDone) {
+			gestureDone = true;
+			if (window.BeemoWeb.requestMotionPermission) {
+				window.BeemoWeb.requestMotionPermission();
+			}
+		}
+	}
+	window.__bmoUnlockAudio = unlockAudio;
+	document.addEventListener('touchend', onGesture, { passive: true });
+	document.addEventListener('pointerup', onGesture, { passive: true });
+	document.addEventListener('click', onGesture, { passive: true });
+	document.addEventListener('keydown', onGesture, false);
+
+	function loadClip(id, canonicalPath, voices) {
+		var resolved = voicePath(canonicalPath);
+		var entry = clips[id];
+		if (entry && entry.path === resolved && !entry.failed) {
+			return entry.ready;
+		}
+		var count = Math.min(4, Math.max(1, voices || 1));
+		if (entry && entry.path === resolved && entry.failed) {
+			/* Recarrega no mesmo entry: a fila de play pendente
+			   sobrevive e retenta quando a fonte nova chegar. */
+			entry.failed = false;
+			entry.pool.forEach(function (el) {
+				el._beemoPlaying = false;
+				try { el.pause(); } catch (e) {}
+			});
+			entry.pool = [];
+		} else {
+			if (entry) { stopEntry(entry); }
+			entry = clips[id] = {
+			id: id,
+			canonical: canonicalPath,
+			path: resolved,
+			voices: count,
+			pool: [],
+			next: 0,
+			ready: null,
+			pending: null,
+			generation: 0,
+			failed: false,
+			reliable: isReliablePath(canonicalPath),
+			priority: UI_PATHS[canonicalPath] ? 0 :
+				(isSpeechPath(canonicalPath) ? 1 : 2)
+			};
+		}
+		entry.ready = ensureEnglish().then(function () {
+			if (clips[id] !== entry) { return entry; } /* voz trocou no meio */
+			for (var i = 0; i < count; i++) {
+				entry.pool.push(makeElement(resolved, entry.priority));
+			}
+			/* Ready when the first element can play; a load error fails
+			   the preload (same contract as before), but a slow network
+			   must not hang the app: after 8s resolve anyway — a queued
+			   play keeps retrying until it actually sounds. */
+			return new Promise(function (resolve, reject) {
+				var first = entry.pool[0];
+				var settled = false;
+				var timer = setTimeout(function () {
+					if (!settled) { settled = true; cleanup(); resolve(entry); }
+				}, 8000);
+				function cleanup() {
+					clearTimeout(timer);
+					first.removeEventListener('canplaythrough', ok);
+					first.removeEventListener('loadeddata', ok);
+					first.removeEventListener('error', bad);
+				}
+				function ok() {
+					if (!settled) { settled = true; cleanup(); resolve(entry); }
+				}
+				function bad() {
+					if (!settled) {
+						settled = true; cleanup();
+						entry.failed = true;
+						reject(new Error('audio load ' + resolved));
+					}
+				}
+				first.addEventListener('canplaythrough', ok);
+				first.addEventListener('loadeddata', ok);
+				first.addEventListener('error', bad);
+				entry.pool.forEach(function (el) {
+					try { el.load(); } catch (e) {}
+				});
+				if (first.readyState >= 2) { ok(); }
+			});
+		});
+		/* Quem pediu play sem preload não pode gerar unhandled
+		   rejection; preload de verdade anexa os próprios handlers. */
+		entry.ready.catch(function () {});
+		return entry.ready;
+	}
+
+	function stopSpeech() {
+		Object.keys(clips).forEach(function (id) {
+			if (isSpeechPath(clips[id].canonical)) { stopEntry(clips[id]); }
+		});
+	}
+	function playFeedback(id, path) {
+		if (!clips[id]) { loadClip(id, path, id === 'uiselect' ? 2 : 1); }
+		requestPlay(id, false);
+	}
+
+	var dubSelectEl = null;
+	var lastToggleAt = 0;
+	function updateDubSelect() {
+		if (!dubSelectEl) { return; }
+		if (dubbed) { dubSelectEl.classList.add('on'); }
+		else { dubSelectEl.classList.remove('on'); }
+		dubSelectEl.setAttribute('aria-pressed', dubbed ? 'true' : 'false');
+	}
+	function setDubbed(next, feedback) {
+		next = !!next;
+		if (next === dubbed) { updateDubSelect(); return dubbed; }
+		dubbed = next;
+		window.BeemoWeb.voice.generation++;
+		try {
+			var store = voiceStorage();
+			if (store) { store.setItem('BMO_dublado', dubbed ? 'true' : 'false'); }
+		} catch (e) {}
+		updateDubSelect();
+		stopSpeech(); /* para a fala atual; a próxima já sai no idioma novo */
+		if (!dubbed) { ensureEnglish().catch(function () {}); }
+		if (feedback !== false) {
+			if (dubbed) { playFeedback('uiconfirm', 'audio/ui/menu_select.mp3'); }
+			else { playFeedback('uicancel', 'audio/ui/menu_cancel.mp3'); }
+		}
+		return dubbed;
+	}
+	window.BeemoWeb.voice = {
+		generation: 0,
+		isDubbed: function () { return dubbed; },
+		setDubbed: setDubbed,
+		toggle: function () { return setDubbed(!dubbed, true); },
+		isSpeechPath: isSpeechPath,
+		isReliablePath: isReliablePath,
+		voicePath: voicePath,
+		ensureEnglish: ensureEnglish,
+		stopSpeech: stopSpeech
+	};
+
+	/* Hotspot invisível sobre o primeiro Select. Coordenadas medidas   */
+	/* na faceplate_detached.png (768x1136 = 2x o container 384x568):   */
+	/* azul da esquerda x134-245, y999-1014 -> container x67-122.5,     */
+	/* y499.5-507. Hotspot generoso x57-133, y490-524 (não rouba o      */
+	/* D-pad, cuja caixa termina em y489); a pílula azul-clara acesa    */
+	/* cobre exatamente o desenho quando dublado, some quando inglês.   */
+	/* Filho do .container (acima de .controls, que cobre a área) e     */
+	/* acompanha a faceplate quando ela desce no Music (detached).      */
+	function installDubSelect() {
+		if (dubSelectEl || !document.querySelector) { return; }
+		var container = document.querySelector('.container');
+		var faceplate = document.querySelector('.faceplate');
+		if (!container || !faceplate) { return; }
+		dubSelectEl = document.createElement('button');
+		dubSelectEl.type = 'button';
+		dubSelectEl.id = 'beemo-dub-select';
+		dubSelectEl.setAttribute('aria-label', 'Dublagem em português');
+		dubSelectEl.title = 'Dublagem em português';
+		var pill = document.createElement('span');
+		pill.className = 'beemo-dub-pill';
+		dubSelectEl.appendChild(pill);
+		container.appendChild(dubSelectEl);
+		updateDubSelect();
+		var syncDetached = function () {
+			if (faceplate.classList.contains('detached')) {
+				dubSelectEl.classList.add('detached');
+			} else {
+				dubSelectEl.classList.remove('detached');
+			}
+		};
+		syncDetached();
+		if (window.MutationObserver) {
+			new MutationObserver(syncDetached).observe(faceplate, {
+				attributes: true, attributeFilter: ['class']
+			});
+		}
+		var toggleFromEvent = function (e) {
+			if (e) { e.preventDefault(); e.stopPropagation(); }
+			var now = Date.now();
+			/* Um toque só: o click fantasma pós-touchend cai no lockout. */
+			if (now - lastToggleAt < 400) { return; }
+			lastToggleAt = now;
+			setDubbed(!dubbed, true);
+		};
+		dubSelectEl.addEventListener('touchstart', function (e) {
+			e.stopPropagation();
+		}, { passive: true });
+		dubSelectEl.addEventListener('touchend', toggleFromEvent,
+			{ passive: false });
+		dubSelectEl.addEventListener('click', toggleFromEvent, false);
+		dubSelectEl.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); }
+		}, false);
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', installDubSelect);
+	} else {
+		installDubSelect();
 	}
 
 	window.LowLatencyAudio = {
@@ -448,16 +994,8 @@
 				function (err) { if (fail) { fail(err); } }
 			);
 		},
-		play: function (id) {
-			var entry = clips[id];
-			if (entry) { startEntry(entry, false); }
-		},
-		loop: function (id) {
-			var entry = clips[id];
-			if (!entry) { return; }
-			var already = entry.pool.some(function (el) { return el._beemoPlaying && el.loop; });
-			if (!already) { startEntry(entry, true); }
-		},
+		play: function (id) { requestPlay(id, false); },
+		loop: function (id) { requestPlay(id, true); },
 		stop: function (id) { stopEntry(clips[id]); },
 		unload: function (id, success, fail) {
 			var entry = clips[id];

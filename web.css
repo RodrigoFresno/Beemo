@@ -401,3 +401,59 @@ html, body {
 .alarms .alarm_name input {
 	touch-action: auto;
 }
+
+/* ---- v8: chave de dublagem no primeiro Select ----
+   Hotspot invisível sobre o Select azul alongado da esquerda
+   (faceplate_detached.png 768x1136: azul x134-245, y999-1014 ->
+   container 384x568: x67-122.5, y499.5-507). Caixa de toque
+   generosa x57-133, y490-524 sem roubar o D-pad (termina y489);
+   a pílula cobre exatamente o desenho: azul-clara acesa quando
+   dublado ligado, transparente (azul escuro original) quando
+   inglês. Filho do .container, acima de .controls; desce junto
+   com a faceplate no Music (.detached, mesma transição 1000ms). */
+#beemo-dub-select {
+	position: absolute;
+	left: 57px;
+	top: 490px;
+	width: 76px;
+	height: 34px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	z-index: 40;
+	pointer-events: auto;
+	touch-action: none;
+	-webkit-tap-highlight-color: rgba(0,0,0,0);
+	-webkit-transition: -webkit-transform 1000ms ease-in-out;
+	transition: transform 1000ms ease-in-out;
+}
+#beemo-dub-select.detached {
+	-webkit-transform: translate3d(0, 568px, 0);
+	transform: translate3d(0, 568px, 0);
+}
+#beemo-dub-select .beemo-dub-pill {
+	position: absolute;
+	left: 10px;
+	top: 9.5px;
+	width: 55.5px;
+	height: 7.5px;
+	border-radius: 4px;
+	background: #8fdcff;
+	box-shadow: 0 0 6px 2px rgba(143, 220, 255, 0.85),
+		inset 0 0 2px rgba(255, 255, 255, 0.9);
+	opacity: 0;
+	-webkit-transition: opacity 160ms ease-in-out;
+	transition: opacity 160ms ease-in-out;
+	pointer-events: none;
+}
+#beemo-dub-select.on .beemo-dub-pill {
+	opacity: 1;
+}
+#beemo-dub-select:active .beemo-dub-pill {
+	opacity: 0.65;
+}
+#beemo-dub-select.on:active .beemo-dub-pill {
+	opacity: 0.85;
+}
