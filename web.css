@@ -253,21 +253,6 @@ html, body {
 }
 
 /* ---- v2/v3: everything unlocked, no purchase screen ---- */
-/* Discreet version marker so a screenshot proves which build is running. */
-#beemo-version {
-	position: absolute;
-	right: calc(8px + var(--sar));
-	bottom: calc(6px + var(--sab));
-	z-index: 1500;
-	font-family: "Drid Herder Solid", -apple-system, sans-serif;
-	font-size: 11px;
-	line-height: 1;
-	color: rgba(29, 57, 52, 0.55);
-	pointer-events: none;
-	white-space: nowrap;
-	user-select: none;
-	-webkit-user-select: none;
-}
 
 /* Belt and braces: even if old markup/CSS comes back in a sync, the
    purchase screen can never render and no menu item can look locked. */
