@@ -4,12 +4,15 @@
    provide (LowLatencyAudio, MicLevel, camera, notifications, IAP, ...)
    using plain web APIs, plus the fullscreen scaling for modern iPhones.
    v8: Select troca só a voz (dublado pt-BR / inglês original, textos
-   sempre pt-BR); playback confiável com fila/retry e unlock em lotes. */
+   sempre pt-BR); playback confiável com fila/retry e unlock em lotes.
+   v9: clique físico em todo botão da faceplate no aperto (direcional
+   e botões com sons diferentes derivados dos clipes originais de UI),
+   sem duplicar o clique de ação do mesmo aperto. */
 (function () {
 	'use strict';
 
 	var BeemoWeb = window.BeemoWeb = {
-		version: 'v8',
+		version: 'v9',
 		scale: 1,
 		standalone: false,
 		physH: 0,
@@ -542,6 +545,36 @@
 		'audio/ui/menu_select2.mp3': 'uiselect',
 		'audio/ui/menu_cancel.mp3': 'uicancel'
 	};
+	/* Clique físico da faceplate (v9): todo aperto faz clique na hora,
+	   dentro ou fora de menu/jogo. Sons derivados dos clipes originais
+	   de UI, só com altura/volume próprios por botão (playbackRate no
+	   elemento nativo; nenhum arquivo novo, nenhum som de fora):
+	   direcional = menu_select2 na altura original; botões = outro
+	   clipe ou outra altura, para distinguir do direcional de ouvido.
+	   Volume discreto, abaixo da voz; pool próprio por som, então o
+	   clique nunca atrasa nem corta fala. O primeiro Select não tem
+	   entrada aqui: o clique dele é o feedback confirmar/cancelar da
+	   chave de dublagem, tocado já no touchstart (um som por aperto). */
+	var CLICK_DEFS = {
+		phys_dpad:     { path: 'audio/ui/menu_select2.mp3', rate: 1.00, volume: 0.55 },
+		phys_triangle: { path: 'audio/ui/menu_cancel.mp3',  rate: 1.18, volume: 0.50 },
+		phys_red:      { path: 'audio/ui/menu_select.mp3',  rate: 1.00, volume: 0.55 },
+		phys_green:    { path: 'audio/ui/menu_select.mp3',  rate: 1.28, volume: 0.50 },
+		phys_menu:     { path: 'audio/ui/menu_select2.mp3', rate: 0.82, volume: 0.55 },
+		phys_select2:  { path: 'audio/ui/menu_cancel.mp3',  rate: 0.88, volume: 0.50 }
+	};
+	var BUTTON_CLICKS = {
+		up: 'phys_dpad', down: 'phys_dpad',
+		left: 'phys_dpad', right: 'phys_dpad',
+		triangle: 'phys_triangle', red: 'phys_red',
+		green: 'phys_green', menu: 'phys_menu',
+		select2: 'phys_select2'
+	};
+	/* Enquanto um clique físico acabou de tocar, o clique de ação do
+	   mesmo aperto (uiselect/uiconfirm/uicancel do menu etc.) é
+	   suprimido: um clique só por aperto, sem dois sobrepostos. */
+	var suppressUiUntil = 0;
+	var suppressFeedbackUntil = 0;
 	function voiceStorage() {
 		return window.BeemoStorage || window.__bmoStorage || null;
 	}
@@ -581,12 +614,15 @@
 		}
 	};
 
-	function makeElement(path, priority) {
+	function makeElement(path, priority, volume, rate) {
 		var el = document.createElement('audio');
 		el.preload = 'auto';
 		el.playsInline = true;
 		el.muted = false;
-		el.volume = 1;
+		el._beemoVolume = (volume == null ? 1 : volume);
+		el._beemoRate = (rate == null ? 1 : rate);
+		el.volume = el._beemoVolume;
+		try { el.playbackRate = el._beemoRate; } catch (e) {}
 		el.src = path;
 		el._beemoUnlocked = false;
 		el._beemoPlaying = false;
@@ -674,7 +710,8 @@
 		}
 		el.loop = !!pending.loop;
 		el.muted = false;
-		el.volume = 1;
+		el.volume = (el._beemoVolume == null ? 1 : el._beemoVolume);
+		try { el.playbackRate = el._beemoRate || 1; } catch (e) {}
 		el._beemoPlaying = true;
 		try { el.currentTime = 0; } catch (e) {}
 		var p;
@@ -701,9 +738,16 @@
 			clearPending(entry);
 		}
 	}
-	function requestPlay(id, loop) {
+	function requestPlay(id, loop, force) {
 		var entry = clips[id];
 		if (!entry) { return; }
+		/* Clique de ação logo depois do clique físico do mesmo aperto:
+		   suprimido (um clique só). force = feedback do Select. */
+		if (!force && !entry.click &&
+				(id === 'uiselect' || id === 'uiconfirm' || id === 'uicancel') &&
+				Date.now() < suppressUiUntil) {
+			return;
+		}
 		/* Voz trocou depois do preload: recarrega na fonte nova e a
 		   próxima fala já sai no idioma escolhido, sem reiniciar. */
 		if (entry.path !== voicePath(entry.canonical)) {
@@ -720,14 +764,17 @@
 			attempts: 0,
 			timer: null,
 			waitingLoad: false,
-			deadline: Date.now() + (entry.reliable ? 45000 : 15000)
+			/* Clique físico atrasado demais não faz sentido: prazo
+			   curto; fala/clique de ação mantêm o prazo generoso. */
+			deadline: Date.now() + (entry.click ? 4000 :
+				(entry.reliable ? 45000 : 15000))
 		};
 		attemptPlay(entry);
 	}
 	function retryPending() {
 		Object.keys(clips).forEach(function (id) {
 			var entry = clips[id];
-			if (!entry.pending) { return; }
+			if (!entry.pending || entry.click) { return; }
 			if (entry.pending.timer) {
 				clearTimeout(entry.pending.timer);
 				entry.pending.timer = null;
@@ -760,7 +807,7 @@
 		candidates.slice(0, UNLOCK_BATCH).forEach(function (el) {
 			el._beemoUnlocking = true;
 			el.muted = false;
-			el.volume = 1;
+			el.volume = (el._beemoVolume == null ? 1 : el._beemoVolume);
 			var p;
 			try { p = el.play(); } catch (e) { el._beemoUnlocking = false; return; }
 			var done = function (ok) {
@@ -822,15 +869,18 @@
 			pending: null,
 			generation: 0,
 			failed: false,
+			click: !!CLICK_DEFS[id],
+			volume: CLICK_DEFS[id] ? CLICK_DEFS[id].volume : 1,
+			rate: CLICK_DEFS[id] ? CLICK_DEFS[id].rate : 1,
 			reliable: isReliablePath(canonicalPath),
-			priority: UI_PATHS[canonicalPath] ? 0 :
+			priority: (UI_PATHS[canonicalPath] || CLICK_DEFS[id]) ? 0 :
 				(isSpeechPath(canonicalPath) ? 1 : 2)
 			};
 		}
 		entry.ready = ensureEnglish().then(function () {
 			if (clips[id] !== entry) { return entry; } /* voz trocou no meio */
 			for (var i = 0; i < count; i++) {
-				entry.pool.push(makeElement(resolved, entry.priority));
+				entry.pool.push(makeElement(resolved, entry.priority, entry.volume, entry.rate));
 			}
 			/* Ready when the first element can play; a load error fails
 			   the preload (same contract as before), but a slow network
@@ -880,10 +930,31 @@
 	}
 	function playFeedback(id, path) {
 		if (!clips[id]) { loadClip(id, path, id === 'uiselect' ? 2 : 1); }
-		requestPlay(id, false);
+		requestPlay(id, false, true);
+	}
+	/* Clique físico: chamado no aperto (controls.js setButton, só na
+	   transição para baixo — arrasto segurando não repete; trocar de
+	   direção no D-pad é um aperto novo e clica de novo). */
+	function physicalClick(name) {
+		var id = BUTTON_CLICKS[name];
+		if (!id) { return; }
+		if (!clips[id]) { loadClip(id, CLICK_DEFS[id].path, 4); }
+		suppressUiUntil = Date.now() + 400;
+		requestPlay(id, false, true);
+	}
+	window.BeemoWeb.physicalClick = physicalClick;
+	function preloadClicks() {
+		Object.keys(CLICK_DEFS).forEach(function (id) {
+			if (!clips[id]) { loadClip(id, CLICK_DEFS[id].path, 4); }
+		});
+		/* Feedback do Select também pronto antes do primeiro aperto. */
+		if (!clips.uiconfirm) { loadClip('uiconfirm', 'audio/ui/menu_select.mp3', 2); }
+		if (!clips.uicancel) { loadClip('uicancel', 'audio/ui/menu_cancel.mp3', 2); }
+		if (!clips.uiselect) { loadClip('uiselect', 'audio/ui/menu_select2.mp3', 2); }
 	}
 
 	var dubSelectEl = null;
+	var select2El = null;
 	var lastToggleAt = 0;
 	function updateDubSelect() {
 		if (!dubSelectEl) { return; }
@@ -903,7 +974,7 @@
 		updateDubSelect();
 		stopSpeech(); /* para a fala atual; a próxima já sai no idioma novo */
 		if (!dubbed) { ensureEnglish().catch(function () {}); }
-		if (feedback !== false) {
+		if (feedback !== false && Date.now() > suppressFeedbackUntil) {
 			if (dubbed) { playFeedback('uiconfirm', 'audio/ui/menu_select.mp3'); }
 			else { playFeedback('uicancel', 'audio/ui/menu_cancel.mp3'); }
 		}
@@ -944,11 +1015,27 @@
 		dubSelectEl.appendChild(pill);
 		container.appendChild(dubSelectEl);
 		updateDubSelect();
+		preloadClicks();
+		/* Segundo Select: continua sem função no app, mas agora é
+		   botão físico de verdade — hotspot invisível sobre o azul
+		   da direita (faceplate x291-402 -> container x145.5-201,
+		   mesmo y do primeiro) que só faz o clique dele no aperto. */
+		select2El = document.createElement('button');
+		select2El.type = 'button';
+		select2El.id = 'beemo-select2';
+		select2El.setAttribute('aria-label', 'Select');
+		var pill2 = document.createElement('span');
+		pill2.className = 'beemo-dub-pill';
+		select2El.appendChild(pill2);
+		container.appendChild(select2El);
 		var syncDetached = function () {
-			if (faceplate.classList.contains('detached')) {
+			var detached = faceplate.classList.contains('detached');
+			if (detached) {
 				dubSelectEl.classList.add('detached');
+				select2El.classList.add('detached');
 			} else {
 				dubSelectEl.classList.remove('detached');
+				select2El.classList.remove('detached');
 			}
 		};
 		syncDetached();
@@ -967,7 +1054,26 @@
 		};
 		dubSelectEl.addEventListener('touchstart', function (e) {
 			e.stopPropagation();
+			/* Clique físico do Select já no aperto: o som é o próprio
+			   feedback da chave (confirmar se vai ligar a dublagem,
+			   cancelar se vai desligar) e o toggle no touchend não
+			   repete — um clique só por aperto. */
+			suppressUiUntil = Date.now() + 400;
+			suppressFeedbackUntil = Date.now() + 900;
+			if (dubbed) { playFeedback('uicancel', 'audio/ui/menu_cancel.mp3'); }
+			else { playFeedback('uiconfirm', 'audio/ui/menu_select.mp3'); }
 		}, { passive: true });
+		var lastSelect2At = 0;
+		var select2Press = function (e) {
+			if (e) { e.preventDefault(); e.stopPropagation(); }
+			var now = Date.now();
+			if (now - lastSelect2At < 400) { return; } /* clique fantasma */
+			lastSelect2At = now;
+			physicalClick('select2');
+		};
+		select2El.addEventListener('touchstart', select2Press,
+			{ passive: false });
+		select2El.addEventListener('click', select2Press, false);
 		dubSelectEl.addEventListener('touchend', toggleFromEvent,
 			{ passive: false });
 		dubSelectEl.addEventListener('click', toggleFromEvent, false);

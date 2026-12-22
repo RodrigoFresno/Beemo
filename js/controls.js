@@ -254,6 +254,13 @@
 
 		setButton: function (name, down) {
 			if (this.buttons[name].down != down) {
+				/* Clique físico no aperto, antes dos handlers da ação
+				   (o shim suprime o clique de ação do mesmo aperto:
+				   um clique só). Só na transição para baixo: segurar/
+				   arrastar não repete, trocar de direção clica de novo. */
+				if (down && window.BeemoWeb && window.BeemoWeb.physicalClick) {
+					window.BeemoWeb.physicalClick(name);
+				}
 				// Detect that down was cancelled
 				var special = '',
 					cancelUp = (this.eventObj.cancelled && this.eventObj.name == name && !down);
