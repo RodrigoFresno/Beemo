@@ -12,7 +12,7 @@
    Trocar a versão abaixo limpa os caches antigos na ativação. */
 'use strict';
 
-var CACHE = 'beemo-v10';
+var CACHE = 'beemo-v11';
 
 self.addEventListener('install', function (event) {
 	self.skipWaiting();
@@ -26,19 +26,6 @@ self.addEventListener('install', function (event) {
 				'./assets-resolver.js',
 				'./icon.png',
 				'./apple-touch-icon.png',
-				'./assets-0.js',
-				'./assets-1.js',
-				'./assets-2.js',
-				'./assets-3.js',
-				'./assets-4.js',
-				'./assets-5.js',
-				'./assets-6.js',
-				'./assets-7.js',
-				'./assets-8.js',
-				'./assets-9.js',
-				'./assets-10.js',
-				'./assets-11.js',
-				'./assets-12.js'
 			]).catch(function () { /* precache é best-effort */ });
 		})
 	);

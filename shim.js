@@ -757,6 +757,17 @@
 		if (loop && entry.pool.some(function (el) {
 			return el._beemoPlaying && el.loop;
 		})) { return; }
+		/* Fala nova cancela fala represada antiga: nada de rajada de
+		   sons velhos tocando todos de uma vez na abertura. */
+		if (isSpeechPath(entry.canonical)) {
+			Object.keys(clips).forEach(function (otherId) {
+				var other = clips[otherId];
+				if (other !== entry && other.pending &&
+						isSpeechPath(other.canonical)) {
+					clearPending(other);
+				}
+			});
+		}
 		clearPending(entry);
 		entry.pending = {
 			loop: !!loop,
@@ -791,7 +802,7 @@
 	/* faziam o iOS rejeitar parte e a voz sumia de forma intermitente.  */
 	/* Os próximos toques continuam o lote; play real pendente retenta   */
 	/* antes de qualquer unlock decorativo.                              */
-	var UNLOCK_BATCH = 4;
+	var UNLOCK_BATCH = 2;
 	function unlockAudio() {
 		retryPending();
 		var candidates = extraAudio.slice();
@@ -799,7 +810,10 @@
 			clips[id].pool.forEach(function (el) { candidates.push(el); });
 		});
 		candidates = candidates.filter(function (el) {
-			return !el._beemoUnlocked && !el._beemoPlaying && !el._beemoUnlocking;
+			/* Só cliques/UI destravam decorativamente; fala destrava no
+			   play real (fila/retry), sem rajada de sons na abertura. */
+			return !el._beemoUnlocked && !el._beemoPlaying && !el._beemoUnlocking &&
+				(el._beemoPriority || 3) === 0;
 		});
 		candidates.sort(function (a, b) {
 			return (a._beemoPriority || 3) - (b._beemoPriority || 3);
@@ -810,6 +824,8 @@
 			el.volume = (el._beemoVolume == null ? 1 : el._beemoVolume);
 			var p;
 			try { p = el.play(); } catch (e) { el._beemoUnlocking = false; return; }
+			/* Pausa imediata: o destrave não pode virar som audível. */
+			try { el.pause(); el.currentTime = 0; } catch (e) {}
 			var done = function (ok) {
 				el._beemoUnlocking = false;
 				if (ok) { el._beemoUnlocked = true; }
@@ -825,7 +841,15 @@
 	/* Every tap/click/key is a chance to unlock + retry (passive,      */
 	/* never preventDefault, never synthesizes clicks: no ghost taps).  */
 	var gestureDone = false;
+	var lastGestureAt = 0;
 	function onGesture() {
+		/* Um toque só gera touchstart+pointerdown+touchend+pointerup+
+		   click: sem dedupe, o destrave rodava 5x por toque e dezenas
+		   de elementos davam play/pause audível em rajada na abertura
+		   (os "sonzinhos batendo no rosto"). Um destrave por toque. */
+		var now = Date.now();
+		if (now - lastGestureAt < 600) { return; }
+		lastGestureAt = now;
 		unlockAudio();
 		if (!gestureDone) {
 			gestureDone = true;
@@ -940,14 +964,14 @@
 	function physicalClick(name) {
 		var id = BUTTON_CLICKS[name];
 		if (!id) { return; }
-		if (!clips[id]) { loadClip(id, CLICK_DEFS[id].path, 4); }
+		if (!clips[id]) { loadClip(id, CLICK_DEFS[id].path, 2); }
 		suppressUiUntil = Date.now() + 400;
 		requestPlay(id, false, true);
 	}
 	window.BeemoWeb.physicalClick = physicalClick;
 	function preloadClicks() {
 		Object.keys(CLICK_DEFS).forEach(function (id) {
-			if (!clips[id]) { loadClip(id, CLICK_DEFS[id].path, 4); }
+			if (!clips[id]) { loadClip(id, CLICK_DEFS[id].path, 2); }
 		});
 		/* Feedback do Select também pronto antes do primeiro aperto. */
 		if (!clips.uiconfirm) { loadClip('uiconfirm', 'audio/ui/menu_select.mp3', 2); }
@@ -1017,7 +1041,14 @@
 		dubSelectEl.appendChild(pill);
 		container.appendChild(dubSelectEl);
 		updateDubSelect();
-		preloadClicks();
+		/* Preload dos cliques adiado para depois da tela inicial
+		   (idle), para não pesar a abertura; o primeiro aperto cria
+		   sob demanda se ainda não tiver carregado. */
+		if (window.requestIdleCallback) {
+			window.requestIdleCallback(preloadClicks, { timeout: 3000 });
+		} else {
+			setTimeout(preloadClicks, 1500);
+		}
 		/* Segundo Select: continua sem função no app, mas agora é
 		   botão físico de verdade — hotspot invisível sobre o azul
 		   da direita (faceplate x291-402 -> container x145.5-201,
