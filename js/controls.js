@@ -181,7 +181,16 @@
 
 			if (!el || !el.getBoundingClientRect) { return null; }
 
-			r = el.getBoundingClientRect();
+			/* v14: rect em cache por 1s — getBoundingClientRect a
+			   cada touchmove forçava layout no meio do arrasto. */
+			var now = Date.now();
+			if (this._arrowsRect && now - this._arrowsRectAt < 1000) {
+				r = this._arrowsRect;
+			} else {
+				r = el.getBoundingClientRect();
+				this._arrowsRect = r;
+				this._arrowsRectAt = now;
+			}
 
 			if (!r.width || !r.height ||
 					clientX < r.left || clientX > r.right ||
@@ -205,6 +214,25 @@
 
 		downHandler: function (e) {
 			var i, targetEl, $target, touch, name, $parents, clientX, clientY;
+
+			/* v14: touchmove dispara dezenas de vezes por arrasto e
+			   cada um fazia elementFromPoint + zepto. Só reprocessa
+			   quando o dedo andou de verdade (>8px) ou é touchstart. */
+			if (e.type === 'touchmove' && e.changedTouches.length === 1) {
+				var t0 = e.changedTouches[0],
+					lx = (t0.clientX != null) ? t0.clientX : t0.pageX,
+					ly = (t0.clientY != null) ? t0.clientY : t0.pageY;
+				if (this._lastMove &&
+						Math.abs(lx - this._lastMove.x) < 8 &&
+						Math.abs(ly - this._lastMove.y) < 8) {
+					if (e.preventDefault) { e.preventDefault(); }
+					return;
+				}
+				this._lastMove = { x: lx, y: ly };
+			} else if (e.type === 'touchstart') {
+				this._lastMove = null;
+				this._arrowsRect = null;
+			}
 
 			/* Respond on touch down, and never let the browser turn
 			   it into a scroll/zoom/ghost click. */

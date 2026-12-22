@@ -1,4 +1,4 @@
-/* Beemo 2.2.13 — web shim layer.
+/* Beemo 2.2.14 — web shim layer.
    Loaded BEFORE the original app code. The original www/ HTML/CSS/JS is
    reused as-is; this file provides everything Cordova/PhoneGap used to
    provide (LowLatencyAudio, MicLevel, camera, notifications, IAP, ...)
@@ -594,19 +594,20 @@
 	function voicePath(path) {
 		return (!dubbed && isSpeechPath(path)) ? 'en/' + path : path;
 	}
-	var englishPromise = null;
-	function ensureEnglish() {
-		if (dubbed) { return Promise.resolve(); }
-		if (window.BeemoLoadEnglishAssets) {
-			if (!englishPromise) {
-				englishPromise = window.BeemoLoadEnglishAssets().catch(function (err) {
-					englishPromise = null; /* próxima tentativa baixa de novo */
-					throw err;
-				});
-			}
-			return englishPromise;
+	/* v14: asset sob demanda. No pacote texto (GitHub) os binários
+	   vivem em chunks base64 por módulo e só o core carrega na
+	   abertura; pedir um som de módulo (ou o inglês do Select)
+	   baixa só o chunk dele. Lite/Space: arquivos reais, resolve
+	   na hora. Era o parse de 42MB de base64 a cada abertura —
+	   heap de 104MB contra 10MB do lite — que travava o iPhone. */
+	function ensureAsset(path) {
+		if (window.BeemoEnsureAsset) {
+			return window.BeemoEnsureAsset(path);
 		}
-		return Promise.resolve(); /* lite/Space: en/ são arquivos reais */
+		return Promise.resolve();
+	}
+	function ensureEnglish() {
+		return ensureAsset('en/audio/intro/Intro02_Hello_ItsMeBEEMO.mp3');
 	}
 
 	var clips = {}; /* id -> entry {canonical, path, voices, pool, pending...} */
@@ -798,7 +799,7 @@
 			/* Clique físico atrasado demais não faz sentido: prazo
 			   curto; fala/clique de ação mantêm o prazo generoso. */
 			deadline: Date.now() + (entry.click ? 900 :
-				(entry.reliable ? 8000 : 5000))
+				(entry.reliable ? 20000 : 8000))
 		};
 		attemptPlay(entry);
 	}
@@ -826,49 +827,13 @@
 	/* faziam o iOS rejeitar parte e a voz sumia de forma intermitente.  */
 	/* Os próximos toques continuam o lote; play real pendente retenta   */
 	/* antes de qualquer unlock decorativo.                              */
-	var UNLOCK_BATCH = 2;
-	var UNLOCK_IDS = ['phys_dpad', 'phys_triangle', 'phys_red',
-		'phys_green', 'phys_menu', 'phys_select2',
-		'uiselect', 'uiconfirm', 'uicancel'];
+	/* v14: sem destrave decorativo. O play/pause em elementos de
+	   clique a cada toque custava decode/seek no meio do gesto e
+	   virava rajada de sonzinhos; o clique físico toca no próprio
+	   aperto (gesto) e destrava o elemento dele, e a fala tem
+	   fila/retry retentada no toque. Toque só retenta pendentes. */
 	function unlockAudio() {
 		retryPending();
-		/* v13: nada de montar lista com todos os pools (centenas de
-		   elementos) a cada toque — só os cliques/UI destravam
-		   decorativamente, e eles são estes nove. */
-		var candidates = [];
-		UNLOCK_IDS.forEach(function (id) {
-			if (clips[id]) {
-				clips[id].pool.forEach(function (el) { candidates.push(el); });
-			}
-		});
-		candidates = candidates.filter(function (el) {
-			/* Só cliques/UI destravam decorativamente; fala destrava no
-			   play real (fila/retry), sem rajada de sons na abertura. */
-			return !el._beemoUnlocked && !el._beemoPlaying && !el._beemoUnlocking &&
-				(el._beemoPriority || 3) === 0;
-		});
-		candidates.sort(function (a, b) {
-			return (a._beemoPriority || 3) - (b._beemoPriority || 3);
-		});
-		candidates.slice(0, UNLOCK_BATCH).forEach(function (el) {
-			el._beemoUnlocking = true;
-			el.muted = false;
-			el.volume = (el._beemoVolume == null ? 1 : el._beemoVolume);
-			var p;
-			try { p = el.play(); } catch (e) { el._beemoUnlocking = false; return; }
-			/* Pausa imediata: o destrave não pode virar som audível. */
-			try { el.pause(); el.currentTime = 0; } catch (e) {}
-			var done = function (ok) {
-				el._beemoUnlocking = false;
-				if (ok) { el._beemoUnlocked = true; }
-				if (!el._beemoPlaying) {
-					try { el.pause(); el.currentTime = 0; } catch (e) {}
-				}
-			};
-			if (p && p.then) {
-				p.then(function () { done(true); }, function () { done(false); });
-			} else { done(true); }
-		});
 	}
 	/* Every tap/click/key is a chance to unlock + retry (passive,      */
 	/* never preventDefault, never synthesizes clicks: no ghost taps).  */
@@ -891,11 +856,10 @@
 		}
 	}
 	window.__bmoUnlockAudio = unlockAudio;
+	/* v14: um handler só por toque (touchstart). Antes eram cinco
+	   (touchstart+pointerdown+touchend+pointerup+click) disputando
+	   o mesmo gesto no iPhone. */
 	document.addEventListener('touchstart', onGesture, { passive: true });
-	document.addEventListener('pointerdown', onGesture, { passive: true });
-	document.addEventListener('touchend', onGesture, { passive: true });
-	document.addEventListener('pointerup', onGesture, { passive: true });
-	document.addEventListener('click', onGesture, { passive: true });
 	document.addEventListener('keydown', onGesture, false);
 
 	function loadClip(id, canonicalPath, voices) {
@@ -939,7 +903,7 @@
 		   acontecer). ready: preload "terminou" (loadeddata ou
 		   timeout) -- só o preloadSet/callback espera isso, nunca
 		   um toque. */
-		entry.poolReady = ensureEnglish().then(function () {
+		entry.poolReady = ensureAsset(resolved).then(function () {
 			if (clips[id] !== entry) { return entry; } /* voz trocou no meio */
 			for (var i = 0; i < count; i++) {
 				entry.pool.push(makeElement(resolved, entry.priority, entry.volume, entry.rate));
@@ -1141,6 +1105,9 @@
 		};
 		dubSelectEl.addEventListener('touchstart', function (e) {
 			e.stopPropagation();
+			/* v14: :active no iOS com touch-action:none falha; a
+			   pílula acende por classe, no aperto e apaga ao soltar. */
+			dubSelectEl.classList.add('pressed');
 			/* Clique físico do Select já no aperto: o som é o próprio
 			   feedback da chave (confirmar se vai ligar a dublagem,
 			   cancelar se vai desligar) e o toggle no touchend não
@@ -1153,6 +1120,7 @@
 		var lastSelect2At = 0;
 		var select2Press = function (e) {
 			if (e) { e.preventDefault(); e.stopPropagation(); }
+			select2El.classList.add('pressed');
 			var now = Date.now();
 			if (now - lastSelect2At < 400) { return; } /* clique fantasma */
 			lastSelect2At = now;
@@ -1160,6 +1128,14 @@
 		};
 		select2El.addEventListener('touchstart', select2Press,
 			{ passive: false });
+		var unpress = function () {
+			dubSelectEl.classList.remove('pressed');
+			select2El.classList.remove('pressed');
+		};
+		dubSelectEl.addEventListener('touchend', unpress, { passive: true });
+		dubSelectEl.addEventListener('touchcancel', unpress, { passive: true });
+		select2El.addEventListener('touchend', unpress, { passive: true });
+		select2El.addEventListener('touchcancel', unpress, { passive: true });
 		select2El.addEventListener('click', select2Press, false);
 		dubSelectEl.addEventListener('touchend', toggleFromEvent,
 			{ passive: false });
@@ -1641,12 +1617,12 @@
 		startRequest: function () {}
 	};
 	window.AppVersion = {
-		get: function (success) { if (success) { success('2.2.13'); } }
+		get: function (success) { if (success) { success('2.2.14'); } }
 	};
 	window.device = {
 		model: 'Web',
 		platform: 'Web',
-		version: '2.2.13',
+		version: '2.2.14',
 		uuid: 'beemo-web'
 	};
 	window.Connection = {
@@ -1933,12 +1909,10 @@
 		window.addEventListener('load', function () {
 			navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
 				.then(function (reg) {
-					var check = function () { try { reg.update(); } catch (e) {} };
-					check();
-					document.addEventListener('visibilitychange', function () {
-						if (!document.hidden) { check(); }
-					});
-					window.addEventListener('pageshow', check);
+					/* v14: uma checagem por abertura. Checar a cada
+					   volta ao app (visibilitychange/pageshow) fazia
+					   o SW competir com o uso e recarregar no meio. */
+					try { reg.update(); } catch (e) {}
 				}).catch(function () {});
 		});
 	}

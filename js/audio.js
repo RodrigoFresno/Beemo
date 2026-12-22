@@ -860,6 +860,13 @@
 			   version blocked Music/Soundboard for many seconds. Same set /
 			   random-alias / progress / callback semantics. */
 			preloadSet: function (setName, callback, progress) {
+				/* v14: no pacote texto, entrar num módulo baixa os
+				   chunks dele (imagens/CSS inclusive) em segundo
+				   plano; a abertura só carrega o core. No lite/
+				   Space não existe BeemoEnsureGroup e nada muda. */
+				if (window.BeemoEnsureGroup) {
+					window.BeemoEnsureGroup(setName);
+				}
 				var self = this,
 					set = this.sets[setName],
 					names = [],

@@ -501,3 +501,24 @@ html, body {
 #beemo-select2:active .beemo-dub-pill {
 	opacity: 0.65;
 }
+
+/* ---- v14: botão apertado acende de verdade ----
+   O sprite apertado original muda pouco no D-pad cima/baixo
+   (9-13% dos pixels) e com qualquer engasgo o Rodrigo não via
+   acender. Brilho+saturação só enquanto apertado, em todos os
+   botões físicos e na plaquinha da Música. */
+.controls .btn.down span,
+.music .btn.down span,
+.music .btn.down {
+	-webkit-filter: brightness(1.35) saturate(1.25);
+	filter: brightness(1.35) saturate(1.25);
+}
+#beemo-dub-select.pressed .beemo-dub-pill {
+	opacity: 0.65;
+}
+#beemo-dub-select.on.pressed .beemo-dub-pill {
+	opacity: 0.85;
+}
+#beemo-select2.pressed .beemo-dub-pill {
+	opacity: 0.8;
+}
